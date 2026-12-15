@@ -1,0 +1,36 @@
+# --- OS / editor junk ---
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.swp
+*~
+.vscode/
+.idea/
+
+# --- Python / Node ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+node_modules/
+
+# --- Heavy binary source assets (GitHub 单文件 100MB 上限，建议不要直接入库) ---
+# 如需纳入版本管理，请改用 Git LFS 或在对应 .gitignore 规则中移除
+*.blend
+*.blend1
+*.blend2
+*.psd
+*.psb
+*.7z
+*.rar
+*.zip
+*.mp4
+*.mov
+*.rdc
+*.uasset
+*.umap
+*.pak
+*.dds
+*.tga
+*.exr
+*.hdr

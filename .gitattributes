@@ -1,0 +1,18 @@
+# 统一文本换行，避免 Windows/Linux 混用时产生整文件 diff
+* text=auto eol=lf
+
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.pdf binary
+*.docx binary
+*.xlsx binary
+*.pptx binary
+*.fbx binary
+*.glb binary
+*.gltf binary
