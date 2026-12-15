@@ -34,3 +34,7 @@ node_modules/
 *.tga
 *.exr
 *.hdr
+
+# --- 例外：终末地渲染工程资产需要入库 ---
+!projects/LabMem-No.001-终末地渲染/**/*.uasset
+!projects/LabMem-No.001-终末地渲染/**/*.umap

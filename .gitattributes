@@ -16,3 +16,5 @@
 *.fbx binary
 *.glb binary
 *.gltf binary
+*.uasset binary
+*.umap binary
