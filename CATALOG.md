@@ -8,4 +8,4 @@
 
 - *LabMem No.001：[终末地渲染](./projects/LabMem-No.001-终末地渲染/)
 
-使用GPT6.1SOL和Rendedoc进行的渲染还原，在5轮对话以内完成的制作
+使用GPT6.1SOL和Rendedoc进行的渲染还原
