@@ -1,0 +1,47 @@
+{
+  "games": 20,
+  "states": 5469,
+  "written": 5462,
+  "teacher_errors": 0,
+  "teacher_illegal": 0,
+  "agreement": 2546,
+  "compared": 5469,
+  "seconds": 366.486820099999,
+  "final_tiles": [
+    256,
+    256,
+    512,
+    128,
+    256,
+    512,
+    128,
+    256,
+    256,
+    256,
+    128,
+    256,
+    512,
+    128,
+    128,
+    256,
+    256,
+    128,
+    256,
+    128
+  ],
+  "action_counts": {
+    "U": 1279,
+    "D": 1489,
+    "L": 1356,
+    "R": 1338
+  },
+  "prompt_tokens": 0,
+  "completion_tokens": 0,
+  "agreement_rate": 0.465533004205522,
+  "final_tile_hist": {
+    "128": 7,
+    "256": 10,
+    "512": 3
+  },
+  "finished_at": "2026-10-24T14:39:11+00:00"
+}

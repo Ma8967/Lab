@@ -1,0 +1,12 @@
+{"ts": "2026-10-24T20:40:01+00:00", "game_id": "expectimax-d2:50000", "seed": 50000, "score": 20432, "max_tile": 1024, "steps": 1130, "illegal": 0, "teacher": "expectimax-d2"}
+{"ts": "2026-10-24T20:40:37+00:00", "game_id": "expectimax-d2:50001", "seed": 50001, "score": 36444, "max_tile": 2048, "steps": 1909, "illegal": 0, "teacher": "expectimax-d2"}
+{"ts": "2026-10-24T20:40:55+00:00", "game_id": "expectimax-d2:50002", "seed": 50002, "score": 15788, "max_tile": 1024, "steps": 954, "illegal": 0, "teacher": "expectimax-d2"}
+{"ts": "2026-10-24T20:41:12+00:00", "game_id": "expectimax-d2:50003", "seed": 50003, "score": 16184, "max_tile": 1024, "steps": 953, "illegal": 0, "teacher": "expectimax-d2"}
+{"ts": "2026-10-24T20:41:26+00:00", "game_id": "expectimax-d2:50004", "seed": 50004, "score": 12284, "max_tile": 1024, "steps": 742, "illegal": 0, "teacher": "expectimax-d2"}
+{"ts": "2026-10-24T20:41:46+00:00", "game_id": "expectimax-d2:50005", "seed": 50005, "score": 20896, "max_tile": 2048, "steps": 1032, "illegal": 0, "teacher": "expectimax-d2"}
+{"ts": "2026-10-24T20:42:11+00:00", "game_id": "expectimax-d2:50006", "seed": 50006, "score": 27304, "max_tile": 2048, "steps": 1429, "illegal": 0, "teacher": "expectimax-d2"}
+{"ts": "2026-10-24T20:42:41+00:00", "game_id": "expectimax-d2:50007", "seed": 50007, "score": 34440, "max_tile": 2048, "steps": 1758, "illegal": 0, "teacher": "expectimax-d2"}
+{"ts": "2026-10-24T20:43:11+00:00", "game_id": "expectimax-d2:50008", "seed": 50008, "score": 31840, "max_tile": 2048, "steps": 1610, "illegal": 0, "teacher": "expectimax-d2"}
+{"ts": "2026-10-24T20:43:40+00:00", "game_id": "expectimax-d2:50009", "seed": 50009, "score": 29664, "max_tile": 2048, "steps": 1582, "illegal": 0, "teacher": "expectimax-d2"}
+{"ts": "2026-10-24T20:44:03+00:00", "game_id": "expectimax-d2:50010", "seed": 50010, "score": 25448, "max_tile": 2048, "steps": 1297, "illegal": 0, "teacher": "expectimax-d2"}
+{"ts": "2026-10-24T20:44:16+00:00", "game_id": "expectimax-d2:50011", "seed": 50011, "score": 12248, "max_tile": 1024, "steps": 731, "illegal": 0, "teacher": "expectimax-d2"}

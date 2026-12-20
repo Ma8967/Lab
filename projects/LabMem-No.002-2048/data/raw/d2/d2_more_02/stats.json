@@ -1,0 +1,60 @@
+{
+  "games_started": 12,
+  "games_finished": 12,
+  "games_kept": 11,
+  "states_seen": 17343,
+  "states_written": 17020,
+  "duplicates": 1,
+  "dropped_games": 1,
+  "teacher_calls": 17343,
+  "teacher_errors": 0,
+  "teacher_illegal": 0,
+  "prompt_tokens": 0,
+  "completion_tokens": 0,
+  "seconds": 314.16970089999813,
+  "action_counts": {
+    "U": 3633,
+    "D": 4843,
+    "L": 3415,
+    "R": 5129
+  },
+  "final_tiles": [
+    256,
+    2048,
+    1024,
+    2048,
+    512,
+    1024,
+    2048,
+    2048,
+    4096,
+    2048,
+    2048,
+    2048
+  ],
+  "final_tile_hist": {
+    "256": 1,
+    "512": 1,
+    "1024": 2,
+    "2048": 7,
+    "4096": 1
+  },
+  "estimated_cost_usd": 0.0,
+  "teacher": "expectimax-d2",
+  "config": {
+    "out_dir": "data\\sft\\raw\\d2_more_2",
+    "max_games": 12,
+    "max_steps": 2000,
+    "concurrency": 1,
+    "min_final_tile": 512,
+    "dedupe": true,
+    "include_legal": true,
+    "max_calls": null,
+    "verify_depth": 0,
+    "seed_offset": 20000,
+    "resume": false,
+    "price_in_per_mtok": 0.0,
+    "price_out_per_mtok": 0.0
+  },
+  "finished_at": "2026-10-25T04:44:51+08:00"
+}

@@ -1,0 +1,1 @@
+{"ts": "2026-10-24T12:14:10+00:00", "label": "sft-smoke", "seed": 10000, "score": 52, "max_tile": 8, "steps": 16, "illegal_moves": 5, "seconds": 0.0833, "tiles": {"2": 2, "4": 3, "8": 3}, "moves": {"U": 0, "D": 5, "L": 0, "R": 11}, "raw_output": "R", "action_probs": {"U": 0.1654, "D": 0.309, "L": 0.1288, "R": 0.3968}, "action_entropy": 1.2913, "constrained": true}

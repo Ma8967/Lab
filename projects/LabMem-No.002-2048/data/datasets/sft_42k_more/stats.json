@@ -1,0 +1,47 @@
+{
+  "files": [
+    "data\\raw\\d2\\d2_40\\states.jsonl",
+    "data\\raw\\d2\\d2_more_01\\states.jsonl",
+    "data\\raw\\d2\\d2_more_02\\states.jsonl",
+    "data\\raw\\d2\\d2_more_03\\states.jsonl",
+    "data\\raw\\d2\\d2_more_04\\states.jsonl",
+    "data\\raw\\d2\\d2_more_05\\states.jsonl",
+    "data\\raw\\dagger\\dagger_r2\\states.jsonl"
+  ],
+  "raw_records": 139600,
+  "kept": 42000,
+  "train": 41652,
+  "val": 348,
+  "games": 129,
+  "train_games": 127,
+  "val_games": 2,
+  "action_dist": {
+    "D": 11413,
+    "U": 9852,
+    "R": 12091,
+    "L": 8644
+  },
+  "step_hist_balanced": {
+    "0-25": 6000,
+    "25-50": 6000,
+    "50-100": 6000,
+    "100-200": 6000,
+    "200-400": 6000,
+    "400-800": 6000,
+    "800-inf": 6000
+  },
+  "dagger_share_cap": 0.2,
+  "final_tile_hist": {
+    "64": 80,
+    "128": 194,
+    "256": 2167,
+    "512": 4642,
+    "1024": 12332,
+    "2048": 20318,
+    "4096": 2267
+  },
+  "dropped": {
+    "crowded": 5456,
+    "duplicate": 200
+  }
+}

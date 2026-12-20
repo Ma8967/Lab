@@ -1,0 +1,17 @@
+{
+  "train_examples": 26450,
+  "eval_examples": 818,
+  "skipped": {
+    "bad_board": 0,
+    "bad_action": 0,
+    "too_long": 0
+  },
+  "optimizer_steps": 3307,
+  "final_probe": {
+    "action_acc": 0.70703125,
+    "legal_rate": 1.0,
+    "entropy": 0.6443701708187746
+  },
+  "final_eval_loss": 0.3366348073068633,
+  "elapsed_seconds": 2438.9
+}

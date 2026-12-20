@@ -1,0 +1,25 @@
+# Best-recipe SFT stage 2: resume from stage 1, 1 more epoch on 28k, lr 1e-4.
+model_name: models/base/Qwen3.5-0.8B
+init_adapter: outputs/checkpoints/sft/sft_28k_2ep
+data_path: data/datasets/sft_28k_d2_40_balanced/train.jsonl
+out_dir: outputs/checkpoints/sft/sft_28k_3ep
+
+max_seq_length: 160
+num_epochs: 1.0
+augment: false
+batch_size: 4
+grad_accum: 4
+learning_rate: 1.0e-4
+weight_decay: 0.01
+warmup_ratio: 0.03
+
+lora_r: 32
+lora_alpha: 64
+lora_dropout: 0.0
+
+logging_steps: 10
+eval_ratio: 0.03
+accuracy_every: 50
+accuracy_probes: 512
+save_steps: 200
+seed: 3407

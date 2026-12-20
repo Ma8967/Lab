@@ -1,0 +1,11 @@
+.venv/
+.hf/
+__pycache__/
+*.pyc
+.pytest_cache/
+outputs/checkpoints/
+outputs/screenshots/
+dist/
+# data/raw/ 已纳入上传（原始教师轨迹）
+data/smoke/
+unsloth_compiled_cache/

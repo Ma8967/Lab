@@ -1,0 +1,18 @@
+# Install order matters on Windows: CUDA PyTorch first, then Unsloth/TRL.
+#   uv pip install --python .venv\Scripts\python.exe --index-url https://download.pytorch.org/whl/cu128 torch torchvision
+#   uv pip install --python .venv\Scripts\python.exe -r requirements.txt
+pyyaml>=6.0
+tqdm>=4.66
+openai>=1.50
+aiohttp>=3.9
+pandas>=2.2
+tabulate>=0.9
+pytest>=8.0
+transformers==5.5.0
+tokenizers==0.22.2
+flash-linear-attention>=0.6.0
+trl>=0.28
+peft>=0.14
+accelerate>=1.2
+datasets>=3.0
+unsloth

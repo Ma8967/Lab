@@ -1,0 +1,56 @@
+[sft-data] teacher=expectimax-d2 out=data\raw\d2\d2_extra_07 games=25
+{
+  "games_started": 25,
+  "games_finished": 25,
+  "games_kept": 25,
+  "states_seen": 35681,
+  "states_written": 35665,
+  "duplicates": 16,
+  "dropped_games": 0,
+  "teacher_calls": 35681,
+  "teacher_errors": 0,
+  "teacher_illegal": 0,
+  "prompt_tokens": 0,
+  "completion_tokens": 0,
+  "seconds": 736.9049496999996,
+  "action_counts": {
+    "U": 8611,
+    "D": 9960,
+    "L": 6616,
+    "R": 10478
+  },
+  "final_tiles": [
+    2048,
+    2048,
+    2048,
+    1024,
+    2048,
+    2048,
+    2048,
+    1024,
+    2048,
+    4096,
+    2048,
+    1024,
+    4096,
+    2048,
+    2048,
+    1024,
+    2048,
+    512,
+    1024,
+    2048,
+    4096,
+    1024,
+    4096,
+    1024,
+    1024
+  ],
+  "final_tile_hist": {
+    "512": 1,
+    "1024": 8,
+    "2048": 12,
+    "4096": 4
+  },
+  "estimated_cost_usd": 0.0
+}

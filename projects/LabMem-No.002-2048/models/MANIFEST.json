@@ -1,0 +1,93 @@
+{
+  "project": "Qwen3.5-0.8B 2048 — AI Build AI",
+  "generated": "2026-10-25",
+  "license": "Apache-2.0",
+  "base_model": {
+    "path": "models/base/Qwen3.5-0.8B",
+    "source": "Qwen/Qwen3.5-0.8B",
+    "license": "Apache-2.0",
+    "weights": {
+      "path": "models/base/Qwen3.5-0.8B/model.safetensors-00001-of-00001.safetensors",
+      "bytes": 1746942600,
+      "sha256": "04b1c301231dd422b8860db31311ab2721511346a32cb1e079c4c4e5f1fe4696"
+    }
+  },
+  "best_merged": {
+    "path": "models/deployed/Qwen3.5-0.8B-2048-Best",
+    "source_adapter": "models/adapters/grpo_more_best",
+    "weights": {
+      "path": "models/deployed/Qwen3.5-0.8B-2048-Best/model.safetensors",
+      "bytes": 1706217272,
+      "sha256": "2a5251e4f8e49e7b7a74a7a306f1e1308eac35aee632d4b68a4678c8af745340"
+    }
+  },
+  "adapters": [
+    {
+      "name": "sft_more_4ep",
+      "path": "models/adapters/sft_more_4ep",
+      "base_model": "models/base/Qwen3.5-0.8B",
+      "type": "SFT",
+      "weights": {
+        "path": "models/adapters/sft_more_4ep/adapter_model.safetensors",
+        "bytes": 105524616,
+        "sha256": "7227a668ae6fdbdc84fd1ee24068d4ebdfbea86e55eb46767761a73a56bc55c6"
+      }
+    },
+    {
+      "name": "grpo_more_best",
+      "path": "models/adapters/grpo_more_best",
+      "base_model": "models/base/Qwen3.5-0.8B",
+      "type": "GRPO",
+      "weights": {
+        "path": "models/adapters/grpo_more_best/adapter_model.safetensors",
+        "bytes": 105524616,
+        "sha256": "1f9fbea70ed1e351665204ac6a68d2d4ff6ed9cde979ed7cb3f4d5204d8a7499"
+      }
+    }
+  ],
+  "datasets": [
+    {
+      "path": "data/datasets/sft_28k_d2_40_balanced",
+      "train": 27268,
+      "val": 732,
+      "games": 40
+    },
+    {
+      "path": "data/datasets/sft_42k_more",
+      "train": 41652,
+      "val": 348,
+      "games": 129
+    },
+    {
+      "path": "data/buffers/late_512plus.jsonl",
+      "records": 14320
+    }
+  ],
+  "evaluation": {
+    "pure_10g": {
+      "score": 8190.4,
+      "tile": 601.6,
+      "reach_512": 0.8,
+      "reach_1024": 0.3
+    },
+    "pure_20g": {
+      "score": 7517.2,
+      "tile": 563.0,
+      "reach_512": 0.75,
+      "reach_1024": 0.25,
+      "reach_2048": 0.0
+    },
+    "hybrid_10g": {
+      "score": 12699.2,
+      "tile": 947.0,
+      "reach_512": 0.9,
+      "reach_1024": 0.7,
+      "reach_2048": 0.1
+    }
+  },
+  "not_included": [
+    "models/official/Qwen3.5-0.8B-Pure (download Qwen/Qwen3.5-0.8B)",
+    "non-best checkpoints and rejected runs",
+    "Hybrid zip bundle (rebuild with scripts/tools/build_hybrid_package.py)"
+  ]
+}

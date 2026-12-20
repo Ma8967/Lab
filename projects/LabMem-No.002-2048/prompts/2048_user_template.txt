@@ -1,0 +1,7 @@
+Board:
+{row0}
+{row1}
+{row2}
+{row3}
+Legal: {legal}
+Move {steps}  Score {score}

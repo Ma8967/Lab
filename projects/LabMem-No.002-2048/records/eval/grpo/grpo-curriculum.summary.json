@@ -1,0 +1,28 @@
+{
+  "games": 5,
+  "score_mean": 3412.0,
+  "score_median": 3260,
+  "score_min": 772,
+  "score_max": 5868,
+  "score_std": 1740.436726801638,
+  "max_tile_mean": 320.0,
+  "max_tile_median": 256,
+  "tile_hist": {
+    "64": 1,
+    "256": 2,
+    "512": 2
+  },
+  "steps_mean": 264.4,
+  "seconds_total": 113.54,
+  "seconds_per_game": 22.71,
+  "seconds_per_move": 0.0859,
+  "illegal_rate": 0.0,
+  "reach_256": 0.8,
+  "reach_512": 0.4,
+  "reach_1024": 0.0,
+  "reach_2048": 0.0,
+  "reach_4096": 0.0,
+  "reach_8192": 0.0,
+  "label": "grpo-curriculum",
+  "agent": "llm"
+}

@@ -1,0 +1,78 @@
+{
+  "random": {
+    "games": 3,
+    "score_mean": 1241.3333333333333,
+    "score_median": 1080,
+    "score_min": 648,
+    "score_max": 1996,
+    "score_std": 562.0185841134517,
+    "max_tile_mean": 149.33333333333334,
+    "max_tile_median": 128,
+    "tile_hist": {
+      "64": 1,
+      "128": 1,
+      "256": 1
+    },
+    "steps_mean": 121.0,
+    "seconds_total": 0.02,
+    "seconds_per_game": 0.01,
+    "seconds_per_move": 0.0,
+    "illegal_rate": 0.0,
+    "reach_256": 0.3333333333333333,
+    "reach_512": 0.0,
+    "reach_1024": 0.0,
+    "reach_2048": 0.0,
+    "reach_4096": 0.0,
+    "reach_8192": 0.0
+  },
+  "greedy": {
+    "games": 3,
+    "score_mean": 8357.333333333334,
+    "score_median": 8056,
+    "score_min": 6696,
+    "score_max": 10320,
+    "score_std": 1494.7564647422967,
+    "max_tile_mean": 682.6666666666666,
+    "max_tile_median": 512,
+    "tile_hist": {
+      "512": 2,
+      "1024": 1
+    },
+    "steps_mean": 537.6666666666666,
+    "seconds_total": 1.7,
+    "seconds_per_game": 0.57,
+    "seconds_per_move": 0.0011,
+    "illegal_rate": 0.0,
+    "reach_256": 1.0,
+    "reach_512": 1.0,
+    "reach_1024": 0.3333333333333333,
+    "reach_2048": 0.0,
+    "reach_4096": 0.0,
+    "reach_8192": 0.0
+  },
+  "expectimax-d2": {
+    "games": 3,
+    "score_mean": 25664.0,
+    "score_median": 26456,
+    "score_min": 15284,
+    "score_max": 35252,
+    "score_std": 8171.115958056158,
+    "max_tile_mean": 1706.6666666666667,
+    "max_tile_median": 2048,
+    "tile_hist": {
+      "1024": 1,
+      "2048": 2
+    },
+    "steps_mean": 1357.3333333333333,
+    "seconds_total": 68.74,
+    "seconds_per_game": 22.91,
+    "seconds_per_move": 0.0169,
+    "illegal_rate": 0.0,
+    "reach_256": 1.0,
+    "reach_512": 1.0,
+    "reach_1024": 1.0,
+    "reach_2048": 0.6666666666666666,
+    "reach_4096": 0.0,
+    "reach_8192": 0.0
+  }
+}

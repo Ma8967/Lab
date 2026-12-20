@@ -1,0 +1,28 @@
+{
+  "games": 10,
+  "score_mean": 7735.2,
+  "score_median": 7098.0,
+  "score_min": 2696,
+  "score_max": 13564,
+  "score_std": 3428.9817963937926,
+  "max_tile_mean": 614.4,
+  "max_tile_median": 512.0,
+  "tile_hist": {
+    "256": 2,
+    "512": 5,
+    "1024": 3
+  },
+  "steps_mean": 518.3,
+  "seconds_total": 423.84,
+  "seconds_per_game": 42.38,
+  "seconds_per_move": 0.0818,
+  "illegal_rate": 0.0,
+  "reach_256": 1.0,
+  "reach_512": 0.8,
+  "reach_1024": 0.3,
+  "reach_2048": 0.0,
+  "reach_4096": 0.0,
+  "reach_8192": 0.0,
+  "label": "grpo-polish-10g",
+  "agent": "llm"
+}

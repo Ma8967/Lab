@@ -1,0 +1,27 @@
+{
+  "games": 5,
+  "score_mean": 9392.0,
+  "score_median": 8436,
+  "score_min": 3416,
+  "score_max": 17168,
+  "score_std": 4458.547925053626,
+  "max_tile_mean": 563.2,
+  "max_tile_median": 512,
+  "tile_hist": {
+    "256": 1,
+    "512": 3,
+    "1024": 1
+  },
+  "steps_mean": 628.6,
+  "seconds_total": 158.82,
+  "seconds_per_game": 31.76,
+  "seconds_per_move": 0.0505,
+  "illegal_rate": 0.0,
+  "reach_256": 1.0,
+  "reach_512": 0.8,
+  "reach_1024": 0.2,
+  "reach_2048": 0.0,
+  "reach_4096": 0.0,
+  "reach_8192": 0.0,
+  "iteration": 50
+}

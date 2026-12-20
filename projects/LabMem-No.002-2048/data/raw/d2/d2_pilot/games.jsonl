@@ -1,0 +1,2 @@
+{"ts": "2026-10-25T09:24:23+00:00", "game_id": "expectimax-d2:9000", "seed": 9000, "score": 15948, "max_tile": 1024, "steps": 938, "illegal": 0, "teacher": "expectimax-d2"}
+{"ts": "2026-10-25T09:24:57+00:00", "game_id": "expectimax-d2:9001", "seed": 9001, "score": 38072, "max_tile": 2048, "steps": 2000, "illegal": 0, "teacher": "expectimax-d2"}

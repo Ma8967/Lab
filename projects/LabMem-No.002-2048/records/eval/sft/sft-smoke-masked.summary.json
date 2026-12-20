@@ -1,0 +1,26 @@
+{
+  "games": 1,
+  "score_mean": 3988.0,
+  "score_median": 3988,
+  "score_min": 3988,
+  "score_max": 3988,
+  "score_std": 0.0,
+  "max_tile_mean": 256.0,
+  "max_tile_median": 256,
+  "tile_hist": {
+    "256": 1
+  },
+  "steps_mean": 332.0,
+  "seconds_total": 38.01,
+  "seconds_per_game": 38.01,
+  "seconds_per_move": 0.1145,
+  "illegal_rate": 0.0,
+  "reach_256": 1.0,
+  "reach_512": 0.0,
+  "reach_1024": 0.0,
+  "reach_2048": 0.0,
+  "reach_4096": 0.0,
+  "reach_8192": 0.0,
+  "label": "sft-smoke-masked",
+  "agent": "llm"
+}

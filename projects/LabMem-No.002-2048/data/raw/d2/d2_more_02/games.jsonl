@@ -1,0 +1,11 @@
+{"ts": "2026-10-24T20:40:18+00:00", "game_id": "expectimax-d2:20001", "seed": 20001, "score": 37208, "max_tile": 2048, "steps": 1945, "illegal": 0, "teacher": "expectimax-d2"}
+{"ts": "2026-10-24T20:40:39+00:00", "game_id": "expectimax-d2:20002", "seed": 20002, "score": 19992, "max_tile": 1024, "steps": 1106, "illegal": 0, "teacher": "expectimax-d2"}
+{"ts": "2026-10-24T20:41:10+00:00", "game_id": "expectimax-d2:20003", "seed": 20003, "score": 34540, "max_tile": 2048, "steps": 1768, "illegal": 0, "teacher": "expectimax-d2"}
+{"ts": "2026-10-24T20:41:19+00:00", "game_id": "expectimax-d2:20004", "seed": 20004, "score": 7112, "max_tile": 512, "steps": 493, "illegal": 0, "teacher": "expectimax-d2"}
+{"ts": "2026-10-24T20:41:38+00:00", "game_id": "expectimax-d2:20005", "seed": 20005, "score": 16676, "max_tile": 1024, "steps": 991, "illegal": 0, "teacher": "expectimax-d2"}
+{"ts": "2026-10-24T20:42:10+00:00", "game_id": "expectimax-d2:20006", "seed": 20006, "score": 34668, "max_tile": 2048, "steps": 1786, "illegal": 0, "teacher": "expectimax-d2"}
+{"ts": "2026-10-24T20:42:41+00:00", "game_id": "expectimax-d2:20007", "seed": 20007, "score": 33008, "max_tile": 2048, "steps": 1698, "illegal": 0, "teacher": "expectimax-d2"}
+{"ts": "2026-10-24T20:43:18+00:00", "game_id": "expectimax-d2:20008", "seed": 20008, "score": 45672, "max_tile": 4096, "steps": 2000, "illegal": 0, "teacher": "expectimax-d2"}
+{"ts": "2026-10-24T20:43:53+00:00", "game_id": "expectimax-d2:20009", "seed": 20009, "score": 36144, "max_tile": 2048, "steps": 1894, "illegal": 0, "teacher": "expectimax-d2"}
+{"ts": "2026-10-24T20:44:22+00:00", "game_id": "expectimax-d2:20010", "seed": 20010, "score": 32436, "max_tile": 2048, "steps": 1661, "illegal": 0, "teacher": "expectimax-d2"}
+{"ts": "2026-10-24T20:44:51+00:00", "game_id": "expectimax-d2:20011", "seed": 20011, "score": 32528, "max_tile": 2048, "steps": 1679, "illegal": 0, "teacher": "expectimax-d2"}

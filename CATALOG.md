@@ -8,4 +8,8 @@
 
 - *LabMem No.001：[终末地渲染](./projects/LabMem-No.001-终末地渲染/)
 
-使用GPT6.1SOL和Rendedoc进行的渲染还原
+使用Rendedoc和GPT6.1SOL进行的渲染还原，包含相关关卡、材质、模型等
+
+- *LabMem No.002：[2048](./projects/LabMem-No.002-2048/)
+
+基于Qwen3.5-0.8B的2048训练套件，包含SFT/GRPO训练代码、数据集、配置与评估记录
