@@ -1,0 +1,40 @@
+<div class="container profile-container">
+    <div class="intro">
+        <div class="avatar">
+            <a href="<%- url_for(theme.nav.Posts) %>"><img src="<%- url_for(theme.avatar) %>"></a>
+        </div>
+        <% if (theme.nickname && String(theme.nickname).trim()) { %>
+            <div class="nickname"><%- theme.nickname %></div>
+        <% } %>
+        <% if (theme.description && String(theme.description).trim()) { %>
+            <div class="description"><%- markdown(theme.description) %></div>
+        <% } %>
+        <div class="links">
+            <% if (theme.links !== undefined) { %>
+                <% for (var key in theme.links){ %>
+                    <a class="link-item" title="<%- key %>" href="<%= theme.links[key] %>">
+                        <% if(theme.links_text_enable) { %>
+                            <%= key %>
+                        <%}%>
+                        <%if(theme.links_icon_enable){ %>
+                            <% if (key === 'Bilibili') { %>
+                                <span class="iconfont icon-bilibili" aria-hidden="true">
+                                    <svg class="bili-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M8.2 2.4 9.6 7"/>
+                                        <path d="M15.8 2.4 14.4 7"/>
+                                        <rect x="4.2" y="7" width="15.6" height="12.6" rx="3.4"/>
+                                        <path stroke-width="2.2" d="M7.9 11.9 10.1 11.4"/>
+                                        <path stroke-width="2.2" d="M16.1 11.9 13.9 11.4"/>
+                                        <path stroke-width="1.6" d="M9.7 15.2C10 17.5 10.9 17.5 11.2 15.2C11.5 13.4 12.4 13.4 12.7 15.2C13 17.5 13.9 17.5 14.2 15.2"/>
+                                    </svg>
+                                </span>
+                            <% } else { %>
+                                <i class="iconfont icon-<%- key.toLowerCase() %>"></i>
+                            <% } %>
+                        <%}%>
+                    </a>
+                <% } %>
+            <% } %>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,2474 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chic 在线后台</title>
+<script>
+  try {
+    var savedTheme = localStorage.getItem('admin-theme')
+    var useDark = savedTheme ? savedTheme === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches
+    if (useDark) document.documentElement.classList.add('dark')
+  } catch (e) {}
+</script>
+<script src="vendor/marked.umd.js"></script>
+<script src="vendor/turndown.js"></script>
+<script src="vendor/turndown-plugin-gfm.js"></script>
+<style>
+  :root{
+    --bg:#f6f5f2; --bg-soft:#efede9; --surface:#ffffff; --surface-2:#fbfaf8;
+    --ink:#161209; --ink-2:#4a463f; --muted:#9b968e;
+    --border:#e8e4dd; --border-strong:#d8d3ca;
+    --accent:#2d96bd; --accent-solid:#2d96bd; --accent-solid-hover:#247f9f;
+    --accent-soft:#e9f4f8; --pink:#ef3982;
+    --danger:#c94a4a; --danger-soft:#fdf2f2; --danger-border:#efc9c9;
+    --ok:#1a9f7a; --ok-hover:#158a69;
+    --shadow-sm:0 1px 2px rgba(22,18,9,.05);
+    --shadow:0 10px 34px rgba(22,18,9,.08);
+    --shadow-lg:0 18px 50px rgba(22,18,9,.16);
+    --font-ui:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+    --font-serif:Georgia,'Songti SC','Lantinghei SC',serif;
+    --font-mono:ui-monospace,Consolas,"Courier New",monospace;
+  }
+  html.dark{
+    --bg:#232427; --bg-soft:#1d1e21; --surface:#2b2c30; --surface-2:#313237;
+    --ink:#e9e7e2; --ink-2:#c2c0ba; --muted:#87878d;
+    --border:#3a3b40; --border-strong:#4c4d53;
+    --accent:#6cb6d6; --accent-solid:#2d96bd; --accent-solid-hover:#247f9f;
+    --accent-soft:#263840; --pink:#ef3982;
+    --danger:#e06c6c; --danger-soft:#3a2a2a; --danger-border:#5a3a3a;
+    --ok:#4fbf9a; --ok-hover:#43a987;
+    --shadow-sm:0 1px 2px rgba(0,0,0,.28);
+    --shadow:0 12px 38px rgba(0,0,0,.34);
+    --shadow-lg:0 20px 60px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box}
+  .hidden{display:none !important}
+  html,body{height:100%;margin:0}
+  body{
+    font-family:var(--font-ui);background:var(--bg);color:var(--ink);font-size:14px;
+    display:flex;flex-direction:column;overflow:hidden;-webkit-font-smoothing:antialiased
+  }
+  ::selection{background:var(--accent-soft);color:var(--ink)}
+  *::-webkit-scrollbar{width:11px;height:11px}
+  *::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:10px;border:3px solid transparent;background-clip:content-box}
+  *::-webkit-scrollbar-track{background:transparent}
+  header{
+    flex:0 0 auto;background:var(--surface);border-bottom:1px solid var(--border);
+    padding:12px 22px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    box-shadow:var(--shadow-sm);position:relative;z-index:5
+  }
+  .brand{
+    font-family:var(--font-serif);font-weight:600;font-size:19px;letter-spacing:.5px;
+    white-space:nowrap;display:flex;align-items:baseline;gap:7px;margin-right:6px
+  }
+  .brand::before{
+    content:'';width:7px;height:7px;border-radius:50%;background:var(--pink);
+    align-self:center;box-shadow:0 0 0 4px rgba(239,57,130,.10)
+  }
+  .brand span{font-family:var(--font-ui);color:var(--muted);font-weight:400;font-size:11px;letter-spacing:1px}
+  header input{
+    height:34px;padding:0 11px;border:1px solid var(--border);border-radius:8px;
+    font-size:13px;outline:none;min-width:0;background:var(--surface-2);color:var(--ink);
+    transition:border-color .16s ease,box-shadow .16s ease,background .16s ease
+  }
+  header input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);background:var(--surface)}
+  #token{width:200px}
+  #key{width:190px}
+  #owner{width:150px}
+  #repo{width:160px}
+  #branch{width:80px}
+  button{
+    height:34px;padding:0 14px;border:1px solid var(--border);background:var(--surface);border-radius:8px;
+    font-size:13px;cursor:pointer;color:var(--ink-2);white-space:nowrap;transition:all .16s ease
+  }
+  button:hover{background:var(--surface-2);border-color:var(--border-strong);color:var(--ink)}
+  button:active{transform:translateY(1px)}
+  button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+  button.primary{background:var(--accent-solid);border-color:var(--accent-solid);color:#fff}
+  button.primary:hover{background:var(--accent-solid-hover);border-color:var(--accent-solid-hover)}
+  button.accent{background:var(--ok);border-color:var(--ok);color:#fff}
+  button.accent:hover{background:var(--ok-hover);border-color:var(--ok-hover)}
+  button.danger{color:var(--danger);border-color:var(--danger-border);background:transparent}
+  button.danger:hover{background:var(--danger-soft);border-color:var(--danger)}
+  .icon-toggle{
+    width:34px;height:34px;padding:0;border-radius:50%;font-size:15px;line-height:1;
+    color:var(--ink-2);background:var(--surface)
+  }
+  .icon-toggle:hover{color:var(--accent);border-color:var(--accent);transform:rotate(-12deg)}
+  .spacer{margin-left:auto}
+  main{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:292px 1fr}
+  aside{background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;min-height:0}
+  .mode{display:flex;gap:3px;padding:3px;margin:10px 10px 0;border-radius:10px;background:var(--bg-soft)}
+  .mode button{flex:1;height:30px;border:0;background:transparent;color:var(--muted);font-weight:400;padding:0;border-radius:7px}
+  .mode button:hover{background:transparent;color:var(--ink)}
+  .mode button.active{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:var(--shadow-sm)}
+  .aside-head{padding:10px;border-bottom:1px solid var(--border);display:flex;gap:8px}
+  .aside-head input{
+    flex:1;height:34px;padding:0 11px;border:1px solid var(--border);border-radius:8px;
+    font-size:13px;outline:none;min-width:0;background:var(--surface-2);color:var(--ink)
+  }
+  .aside-head input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);background:var(--surface)}
+  #list{list-style:none;margin:0;padding:8px;overflow-y:auto;flex:1}
+  #list li{position:relative;padding:11px 12px;border-radius:10px;cursor:pointer;border:1px solid transparent;margin-bottom:2px;transition:background .16s ease}
+  #list li:hover{background:var(--surface-2)}
+  #list li.active{background:var(--accent-soft)}
+  #list li.active::before{content:'';position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--accent)}
+  .li-title{font-size:13.5px;font-weight:500;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .li-meta{font-size:11.5px;color:var(--muted);margin-top:4px;display:flex;gap:6px;align-items:center}
+  .badge{display:inline-flex;align-items:center;height:19px;padding:0 7px;border-radius:5px;font-size:10.5px;letter-spacing:.4px;line-height:1}
+  .badge.draft{background:var(--bg-soft);color:var(--muted)}
+  .badge.schedule{background:#fff1dd;color:#a8620a}
+  html.dark .badge.schedule{background:#3d3122;color:#e0b06a}
+  section.editor{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--bg);padding:18px}
+  #empty{margin:auto;color:var(--muted);font-size:13px;text-align:center;line-height:1.9;padding:20px;max-width:340px}
+  #editor{
+    display:none;flex-direction:column;flex:1;min-height:0;background:var(--surface);
+    border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-sm);overflow:hidden
+  }
+  .meta{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:14px;padding:18px 20px}
+  .meta label{display:flex;flex-direction:column;gap:6px;font-size:11.5px;letter-spacing:.3px;color:var(--muted)}
+  .meta input{
+    height:36px;padding:0 11px;border:1px solid var(--border);border-radius:8px;
+    font-size:13.5px;outline:none;background:var(--surface-2);color:var(--ink);
+    transition:border-color .16s ease,box-shadow .16s ease,background .16s ease
+  }
+  .meta input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);background:var(--surface)}
+  .toolbar{
+    display:flex;align-items:center;gap:9px;padding:10px 20px;
+    border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:var(--surface-2)
+  }
+  .file{font-family:var(--font-mono);font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:240px}
+  .check{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);cursor:pointer;user-select:none}
+  .check input{accent-color:var(--accent)}
+  .schedule-note{padding:9px 20px;font-size:11.5px;color:var(--muted);background:var(--surface-2);border-bottom:1px solid var(--border)}
+  .editor-body{flex:1;min-height:0;display:flex;flex-direction:column}
+
+  /* 富文本工具栏 */
+  .format-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:8px 14px;border-bottom:1px solid var(--border);background:var(--surface)}
+  .tb-select{height:30px;padding:0 6px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);color:var(--ink-2);font-size:12.5px;outline:none}
+  .tb-select:focus{border-color:var(--accent)}
+  .tb-btn{height:30px;min-width:30px;padding:0 9px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--ink-2);font-size:13px;cursor:pointer;transition:background .14s ease,color .14s ease;white-space:nowrap}
+  .tb-btn:hover{background:var(--bg-soft);color:var(--ink)}
+  .tb-btn.active{background:var(--accent-soft);color:var(--accent)}
+  .tb-sep{width:1px;height:18px;background:var(--border);margin:0 4px}
+  .color-wrap{position:relative}
+  .tb-color{display:inline-flex;align-items:center}
+  .tb-color span{width:15px;height:15px;border-radius:4px;background:var(--ink);border:1px solid var(--border-strong)}
+  .color-menu{display:none;position:absolute;top:34px;left:0;z-index:30;grid-template-columns:repeat(6,20px);gap:7px;padding:10px;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow)}
+  .color-menu.show{display:grid}
+  .color-menu button{width:20px;height:20px;padding:0;border-radius:50%;border:1px solid rgba(0,0,0,.15);cursor:pointer}
+  .mode-switch{display:flex;gap:2px;padding:2px;background:var(--bg-soft);border-radius:7px}
+  .mode-switch button{height:26px;padding:0 10px;border:0;border-radius:5px;background:transparent;color:var(--muted);font-size:12px;cursor:pointer}
+  .mode-switch button.active{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:var(--shadow-sm)}
+  .format-toolbar.md-mode .tb-select,
+  .format-toolbar.md-mode .tb-btn,
+  .format-toolbar.md-mode .tb-sep,
+  .format-toolbar.md-mode .color-wrap{display:none}
+
+  .rich-editor{flex:1;min-height:0;overflow-y:auto;padding:24px 28px;font-size:15px;line-height:1.9;color:var(--ink);background:var(--surface);outline:none}
+  .rich-editor:empty::before{content:attr(data-placeholder);color:var(--muted);pointer-events:none}
+  .rich-editor p{margin:0 0 .9em}
+  .rich-editor h1,.rich-editor h2,.rich-editor h3{font-family:var(--font-serif);line-height:1.4;margin:1.1em 0 .5em;letter-spacing:.3px}
+  .rich-editor h1{font-size:1.7em}
+  .rich-editor h2{font-size:1.35em}
+  .rich-editor h3{font-size:1.12em}
+  .rich-editor ul,.rich-editor ol{padding-left:1.6em;margin:.6em 0}
+  .rich-editor li{margin:.25em 0}
+  .rich-editor blockquote{margin:.9em 0;padding:.4em 1.1em;border-left:3px solid var(--accent);background:var(--accent-soft);color:var(--ink-2);border-radius:0 8px 8px 0}
+  .rich-editor img{max-width:100%;border-radius:8px;display:block;margin:.8em 0}
+  .rich-editor u{text-decoration:underline}
+  .rich-editor s,.rich-editor strike,.rich-editor del{text-decoration:line-through}
+  .rich-editor .em-dot{-webkit-text-emphasis:dot;text-emphasis:dot;-webkit-text-emphasis-position:under;text-emphasis-position:under}
+  .rich-editor a{color:var(--accent)}
+  .rich-editor pre{background:#1b1c20;color:#d5e1ea;padding:14px 16px;border-radius:10px;overflow-x:auto}
+  .rich-editor code{font-family:var(--font-mono);background:var(--bg-soft);padding:.12em .4em;border-radius:4px;font-size:.92em}
+  .rich-editor pre code{background:transparent;padding:0;color:inherit}
+  .rich-editor hr{border:0;border-top:1px solid var(--border);margin:1.2em 0}
+
+  .body-input{flex:1;min-height:0;width:100%;border:0;outline:none;resize:none;padding:24px 28px;font-size:13.5px;line-height:1.85;font-family:var(--font-mono);color:var(--ink);background:var(--surface)}
+  .body-input::placeholder{color:var(--muted)}
+
+  #msg{
+    position:fixed;left:50%;bottom:30px;transform:translate(-50%,20px);
+    background:#1b1c20;color:#fff;padding:11px 20px;border-radius:10px;font-size:13px;
+    box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;transition:all .2s ease;z-index:99;max-width:80vw
+  }
+  #msg.show{opacity:1;transform:translate(-50%,0)}
+  #msg.error{background:var(--danger)}
+  #msg.ok{background:var(--ok)}
+  .note{
+    padding:11px 14px;margin:12px 18px 0;border-radius:10px;background:#fff8e6;border:1px solid #f0e0b0;
+    color:#7a5b00;font-size:12.5px;line-height:1.7;display:none
+  }
+  html.dark .note{background:#3a3320;border-color:#5a4c28;color:#e6cd8a}
+  .note.show{display:block}
+
+  /* 图片管理 */
+  .media-panel{display:none;flex-direction:column;flex:1;min-height:0;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-sm);overflow:hidden}
+  .media-panel.show{display:flex}
+  .media-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:13px 18px;border-bottom:1px solid var(--border);background:var(--surface)}
+  .media-head h2{font-size:15px;margin:0;font-weight:600;letter-spacing:.3px}
+  .m-seg{display:flex;gap:3px;padding:3px;border-radius:10px;background:var(--bg-soft)}
+  .m-seg button{flex:0 0 auto;height:28px;border:0;border-radius:7px;background:transparent;color:var(--muted);font-size:12.5px;padding:0 10px;white-space:nowrap}
+  .m-seg button:hover{background:transparent;color:var(--ink)}
+  .m-seg button.active{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:var(--shadow-sm)}
+  .m-seg b{font-weight:600;opacity:.72;margin-left:2px}
+  .media-summary{padding:8px 18px;font-size:12px;color:var(--muted);background:var(--surface-2);border-bottom:1px solid var(--border)}
+  .media-grid{flex:1;min-height:0;overflow-y:auto;padding:16px 18px;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;align-content:start}
+  .m-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+  .m-card:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--border-strong)}
+  .m-card.unused{border-style:dashed}
+  .m-thumb{position:relative;height:118px;background:var(--bg-soft);cursor:pointer;overflow:hidden}
+  .m-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .22s ease}
+  .m-card:hover .m-thumb img{transform:scale(1.03)}
+  .m-status{position:absolute;top:7px;left:7px;height:19px;padding:0 7px;border-radius:5px;font-size:10.5px;line-height:19px;background:rgba(22,18,9,.62);color:#fff;backdrop-filter:blur(4px)}
+  .m-status.unused{background:#c9862a}
+  .m-meta{padding:8px 10px;font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:6px;border-top:1px solid var(--border)}
+  .m-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-2)}
+  .m-size{flex:0 0 auto;white-space:nowrap}
+  .icon-btn{border:0;background:transparent;color:var(--danger);cursor:pointer;font-size:12px;padding:2px 4px;border-radius:5px;flex:0 0 auto;height:auto}
+  .icon-btn:hover{background:var(--danger-soft);color:var(--danger)}
+  .icon-btn.edit{color:var(--accent)}
+  .icon-btn.edit:hover{background:var(--accent-soft);color:var(--accent)}
+  .m-empty{grid-column:1/-1;text-align:center;color:var(--muted);font-size:13px;padding:40px 10px}
+  .badge.used{background:var(--accent-soft);color:var(--accent)}
+  .badge.unused{background:#fff1dd;color:#a8620a}
+  html.dark .badge.unused{background:#3d3122;color:#e0b06a}
+  .badge.edited{background:var(--bg-soft);color:var(--muted)}
+
+  /* 图片预览弹窗 */
+  body.modal-open{overflow:hidden}
+  .modal{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:24px}
+  .modal-backdrop{position:absolute;inset:0;background:rgba(16,14,10,.48);backdrop-filter:blur(3px)}
+  .modal-card{position:relative;width:min(1040px,100%);max-height:100%;background:var(--surface);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;overflow:hidden}
+  .modal-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border)}
+  .modal-title{flex:1;min-width:0;display:flex;align-items:center;gap:9px}
+  .modal-title strong{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .modal-close{width:32px;height:32px;padding:0;border-radius:50%;font-size:14px;line-height:1}
+  .modal-body{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(290px,.85fr);min-height:0;overflow:hidden}
+  .im-preview{background:var(--bg-soft);display:flex;align-items:center;justify-content:center;padding:16px;min-height:360px;max-height:70vh;overflow:auto}
+  .im-preview canvas{max-width:100%;max-height:66vh;width:auto;height:auto;border-radius:6px;box-shadow:var(--shadow);background:transparent}
+  .im-loading{color:var(--muted);font-size:13px}
+  .im-side{border-left:1px solid var(--border);padding:14px 16px 18px;overflow-y:auto;max-height:70vh;display:flex;flex-direction:column;gap:13px}
+  .im-info{display:flex;flex-direction:column;gap:5px;padding:9px 11px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border)}
+  .im-info-row{display:flex;gap:10px;font-size:12px;line-height:1.5}
+  .im-info-row span{flex:0 0 52px;color:var(--muted)}
+  .im-info-row em{flex:1;min-width:0;font-style:normal;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .im-section{display:flex;flex-direction:column;gap:7px}
+  .im-label{font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:.4px}
+  .im-row{display:flex;align-items:center;gap:7px}
+  .im-row.wrap{flex-wrap:wrap}
+  .im-row input{flex:1;min-width:0;height:32px;padding:0 9px;border:1px solid var(--border);border-radius:8px;font-size:12.5px;outline:none;background:var(--surface-2);color:var(--ink)}
+  .im-row input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);background:var(--surface)}
+  .im-resize{flex:0 0 92px !important}
+  .im-actions{display:flex;flex-wrap:wrap;gap:6px}
+  .im-actions button,.im-row button{height:30px;padding:0 9px;font-size:12px}
+  .btn-sm{height:27px;padding:0 9px;font-size:12px}
+  .im-hint{font-size:11px;color:var(--muted);line-height:1.5}
+  .im-refs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .im-ref-item{display:flex;align-items:center;gap:7px;padding:6px 8px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2)}
+  .im-ref-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+  .im-ref-main strong{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .im-ref-main span{font-size:10.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .im-ref-empty{font-size:12px;color:var(--muted);padding:3px 0}
+  @media (max-width:860px){
+    .modal{padding:10px}
+    .modal-body{grid-template-columns:1fr;overflow-y:auto}
+    .im-preview{min-height:210px;max-height:38vh}
+    .im-side{border-left:0;border-top:1px solid var(--border);max-height:none;overflow:visible}
+  }
+  @media (max-width:860px){
+    main{grid-template-columns:1fr;grid-template-rows:230px 1fr}
+    aside{border-right:0;border-bottom:1px solid var(--border)}
+    .meta{grid-template-columns:1fr 1fr}
+    #token{width:140px}
+    #key{width:150px}
+    section.editor{padding:12px}
+    .brand{font-size:17px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Chic<span>在线后台</span></div>
+  <input id="owner" placeholder="GitHub 用户名">
+  <input id="repo" placeholder="仓库名">
+  <input id="branch" placeholder="分支" value="main">
+  <input id="token" type="password" placeholder="Personal Access Token">
+  <input id="key" type="password" placeholder="文章密钥（Base64）">
+  <button id="connect" class="primary">连接</button>
+  <button id="disconnect">清除</button>
+  <span class="spacer"></span>
+  <a id="site-link" href="#" target="_blank" rel="noreferrer" style="font-size:13px;color:var(--accent);text-decoration:none">打开站点 ↗</a>
+  <button id="theme-toggle" class="icon-toggle" title="切换明暗主题" aria-label="切换明暗主题">☾</button>
+</header>
+
+<div id="note" class="note"></div>
+
+<main>
+  <aside>
+    <div class="mode" id="mode">
+      <button data-mode="post" class="active">文章</button>
+      <button data-mode="draft">草稿</button>
+      <button data-mode="page">页面</button>
+      <button data-mode="media">图片</button>
+    </div>
+    <div class="aside-head">
+      <input id="search" placeholder="搜索标题…">
+      <button id="new">新建</button>
+    </div>
+    <ul id="list"></ul>
+  </aside>
+
+  <section class="editor">
+    <div id="empty">先在顶部填写仓库信息并连接，<br>然后从左侧选择内容开始编辑。</div>
+
+    <div id="editor">
+      <div class="meta">
+        <label>标题<input id="f-title"></label>
+        <label class="post-only">日期<input id="f-date" type="datetime-local"></label>
+        <label class="post-only">分类<input id="f-categories" placeholder="逗号分隔"></label>
+        <label class="post-only">标签<input id="f-tags" placeholder="逗号分隔"></label>
+      </div>
+      <div class="toolbar">
+        <span class="file" id="file-name"></span>
+        <label class="check post-only"><input type="checkbox" id="f-mathjax"> MathJax</label>
+        <span id="sched" class="badge schedule hidden">定时发布</span>
+        <span class="spacer"></span>
+        <button id="btn-publish" class="accent hidden">发布为文章</button>
+        <button id="btn-upload" class="post-only">插入图片</button>
+        <button id="btn-delete" class="danger">删除</button>
+        <button id="btn-save" class="primary">保存到仓库</button>
+      </div>
+      <div class="schedule-note post-only">
+        富文本保存时会自动转成 Markdown；日期填未来时间即为「定时上传」。
+      </div>
+      <div class="editor-body" id="editor-body"></div>
+    </div>
+
+    <div id="media-panel" class="media-panel">
+      <div class="media-head">
+        <h2>图片素材</h2>
+        <div class="m-seg" id="media-filter">
+          <button data-filter="all" class="active">全部 <b id="m-count-all">0</b></button>
+          <button data-filter="used">已引用 <b id="m-count-used">0</b></button>
+          <button data-filter="unused">未引用 <b id="m-count-unused">0</b></button>
+        </div>
+        <span class="spacer"></span>
+        <button id="media-clean-btn" class="danger hidden">清理未引用</button>
+        <button id="media-upload-btn" class="primary">上传图片</button>
+      </div>
+      <div id="media-summary" class="media-summary">连接仓库后显示图片列表。</div>
+      <div id="media-grid" class="media-grid"></div>
+    </div>
+  </section>
+</main>
+
+<input type="file" id="file-input" accept="image/*" hidden>
+<input type="file" id="media-upload-input" accept="image/*" multiple hidden>
+<input type="file" id="media-replace-input" accept="image/*" hidden>
+
+<div id="image-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="im-name">
+  <div class="modal-backdrop" data-close-modal></div>
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-title">
+        <strong id="im-name"></strong>
+        <span id="im-badge" class="badge"></span>
+      </div>
+      <button class="modal-close" type="button" data-close-modal aria-label="关闭">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="im-preview">
+        <canvas id="im-canvas"></canvas>
+        <div id="im-loading" class="im-loading">读取中…</div>
+      </div>
+      <div class="im-side">
+        <div class="im-info" id="im-info"></div>
+        <div class="im-section">
+          <div class="im-label">被引用</div>
+          <ul id="im-refs" class="im-refs"></ul>
+        </div>
+        <div class="im-section">
+          <div class="im-label">重命名</div>
+          <div class="im-row">
+            <input id="im-rename" placeholder="新文件名">
+            <button id="im-rename-btn" type="button">重命名</button>
+          </div>
+          <div class="im-hint">重命名会新建文件、删除旧文件，并同步更新文章、草稿和页面里的引用路径</div>
+        </div>
+        <div class="im-section">
+          <div class="im-label">编辑图片</div>
+          <div class="im-actions">
+            <button id="im-rotate-left" type="button">⟲ 左转 90°</button>
+            <button id="im-rotate-right" type="button">⟳ 右转 90°</button>
+            <button id="im-flip-h" type="button">⇋ 水平翻转</button>
+            <button id="im-flip-v" type="button">⇅ 垂直翻转</button>
+          </div>
+          <div class="im-row">
+            <span class="im-hint">输出宽度</span>
+            <input id="im-resize" class="im-resize" type="number" min="1" step="1">
+            <span class="im-hint">px（等比缩放）</span>
+          </div>
+          <div class="im-actions">
+            <button id="im-apply-btn" class="primary" type="button" disabled>应用修改</button>
+            <button id="im-reset-btn" type="button" disabled>还原</button>
+            <button id="im-replace-btn" type="button">替换为新图片…</button>
+          </div>
+          <div class="im-hint" id="im-edit-hint"></div>
+        </div>
+        <div class="im-section">
+          <div class="im-label">引用与操作</div>
+          <div class="im-actions">
+            <button id="im-copy-md" type="button">复制 Markdown</button>
+            <button id="im-copy-url" type="button">复制路径</button>
+            <button id="im-delete-btn" class="danger" type="button">删除图片</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="msg"></div>
+
+<script>
+'use strict';
+
+const $ = (s) => document.querySelector(s);
+const API = 'https://api.github.com';
+
+let cfg = { owner: '', repo: '', branch: 'main', token: '', key: '' };
+let mode = 'post';           // post | draft | page
+let items = [];
+let pages = [];
+let current = null;          // { mode, name, path, sha }
+let currentFm = '';
+let dirty = false;
+
+/* 图片管理状态 */
+let mediaImages = [];
+let mediaDocs = [];
+let mediaFilter = 'all';
+let mediaBust = Date.now();
+let mediaLoading = false;
+let activeImage = null;
+let editBase = null;
+let editState = null;
+let editSaving = false;
+let activeBlobUrl = null;
+const MEDIA_EXT_RE = /\.(png|jpe?g|gif|webp|svg|bmp|ico|avif)$/i;
+const MEDIA_EDIT_RE = /\.(png|jpe?g|webp)$/i;
+const MIME_BY_EXT = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml', bmp: 'image/bmp', ico: 'image/x-icon', avif: 'image/avif' };
+
+const DIRS = { post: 'source/_posts', draft: 'source/_drafts' };
+
+/* ---------------- Markdown ↔ HTML ---------------- */
+
+const turndown = new TurndownService({
+  headingStyle: 'atx',
+  hr: '---',
+  bulletListMarker: '-',
+  codeBlockStyle: 'fenced',
+  emDelimiter: '*',
+  strongDelimiter: '**',
+  linkStyle: 'inlined'
+});
+turndown.use(turndownPluginGfm.gfm);
+turndown.addRule('strikethrough', {
+  filter: ['del', 's', 'strike'],
+  replacement: (content) => '~~' + content + '~~'
+});
+turndown.keep(['span', 'u', 'mark']);
+
+function mdToHtml(md) {
+  return marked.parse(String(md || ''), { gfm: true, breaks: false });
+}
+
+function htmlToMd(html) {
+  const md = turndown.turndown(String(html || ''));
+  return md
+    .replace(/^(\s*)- {3}/gm, '$1- ')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+/* ---------------- 图片压缩 / base64 外置 ---------------- */
+
+async function compressImage(file, maxDim = 1600, quality = 0.82) {
+  if (!file || !/^image\//.test(file.type)) return file;
+  if (file.type === 'image/gif' || file.type === 'image/svg+xml') return file;
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const i = new Image();
+      i.onload = () => resolve(i);
+      i.onerror = reject;
+      i.src = url;
+    });
+    const w = img.naturalWidth;
+    const h = img.naturalHeight;
+    const scale = Math.min(1, maxDim / Math.max(w, h));
+    if (scale === 1 && file.size < 400 * 1024) return file;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(w * scale);
+    canvas.height = Math.round(h * scale);
+    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/webp', quality));
+    if (!blob) return file;
+    const base = (file.name || 'image').replace(/\.[^.]+$/, '');
+    return new File([blob], base + '.webp', { type: 'image/webp' });
+  } catch (e) {
+    return file;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+/** 把文本里的 data:image base64 上传成文件并替换成 URL（保存前的兜底） */
+async function externalizeDataImages(text) {
+  const input = String(text || '');
+  if (!input.includes('data:image/')) return input;
+  const re = /data:image\/([a-zA-Z0-9.+-]+);base64,([A-Za-z0-9+/=]+)/g;
+  const matches = [...input.matchAll(re)];
+  if (!matches.length) return input;
+  let out = input;
+  let i = 0;
+  for (const m of matches) {
+    i++;
+    const subtype = m[1].toLowerCase();
+    const ext = subtype === 'jpeg' ? 'jpg' : (subtype.includes('svg') ? 'svg' : subtype);
+    const bin = atob(m[2]);
+    const bytes = new Uint8Array(bin.length);
+    for (let j = 0; j < bin.length; j++) bytes[j] = bin.charCodeAt(j);
+    const blob = new Blob([bytes], { type: 'image/' + subtype });
+    const file = new File([blob], 'img-' + Date.now() + '-' + i + '.' + ext, { type: blob.type });
+    const res = await uploadImage(file, 'source/images/posts');
+    out = out.split(m[0]).join(res.url);
+  }
+  return out;
+}
+
+/* ---------------- 消息 ---------------- */
+let msgTimer;
+function msg(text, type) {
+  const el = $('#msg');
+  el.textContent = text;
+  el.className = 'show' + (type ? ' ' + type : '');
+  clearTimeout(msgTimer);
+  msgTimer = setTimeout(() => { el.className = ''; }, 3000);
+}
+
+/* ---------------- 配置 ---------------- */
+function loadConfig() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('chic-admin') || '{}');
+    cfg = Object.assign(cfg, saved);
+  } catch (e) {}
+  $('#owner').value = cfg.owner || '';
+  $('#repo').value = cfg.repo || '';
+  $('#branch').value = cfg.branch || 'main';
+  $('#token').value = cfg.token || '';
+  $('#key').value = cfg.key || '';
+}
+function saveConfig() {
+  localStorage.setItem('chic-admin', JSON.stringify(cfg));
+}
+function updateSiteLink() {
+  $('#site-link').href = cfg.owner ? 'https://' + cfg.owner + '.github.io/' : '#';
+}
+
+/* ---------------- GitHub API ---------------- */
+async function gh(path, options = {}) {
+  const res = await fetch(API + path, {
+    ...options,
+    headers: {
+      'Accept': 'application/vnd.github+json',
+      'Authorization': 'Bearer ' + cfg.token,
+      'X-GitHub-Api-Version': '2022-11-28',
+      ...(options.headers || {})
+    }
+  });
+  let body = null;
+  const text = await res.text();
+  if (text) { try { body = JSON.parse(text); } catch (e) { body = text; } }
+  if (!res.ok) {
+    const err = new Error(((body && body.message) || res.statusText) + ' (' + res.status + ')');
+    err.status = res.status;
+    throw err;
+  }
+  return body;
+}
+
+const contentsPath = (p) => `/repos/${cfg.owner}/${cfg.repo}/contents/${p}`;
+
+function b64decode(b64) {
+  const bin = atob(String(b64).replace(/\s/g, ''));
+  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
+function b64encode(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  bytes.forEach((b) => { bin += String.fromCharCode(b); });
+  return btoa(bin);
+}
+
+/* ---------------- 文章正文加解密（与 lib/article-crypto.js 格式一致） ---------------- */
+
+const ENC_MARKER = 'ENC1:';
+let articleKeyCache = { raw: '', key: null };
+
+function b64ToBytes(b64) {
+  const bin = atob(String(b64 || '').replace(/\s+/g, ''));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+function bytesToB64(bytes) {
+  let bin = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+
+async function getArticleKey() {
+  if (!cfg.key || !cfg.key.trim()) {
+    const entered = prompt('请输入文章加密密钥（Base64，32 字节，即 .blog-key 文件内容）：', '');
+    if (entered === null) throw new Error('需要文章加密密钥');
+    cfg.key = entered.trim();
+    if ($('#key')) $('#key').value = cfg.key;
+    saveConfig();
+  }
+  const raw = String(cfg.key).trim().replace(/^BLOG_KEY\s*=\s*/i, '');
+  if (articleKeyCache.key && articleKeyCache.raw === raw) return articleKeyCache.key;
+  const keyBytes = b64ToBytes(raw);
+  if (keyBytes.length !== 32) throw new Error('文章加密密钥格式不正确（需要 32 字节 Base64）');
+  if (!window.crypto || !crypto.subtle) throw new Error('当前环境不支持 Web Crypto（请通过 https 或 localhost 打开）');
+  const key = await crypto.subtle.importKey('raw', keyBytes, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+  articleKeyCache = { raw, key };
+  return key;
+}
+
+async function encryptArticleBody(text) {
+  const key = await getArticleKey();
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const encrypted = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(String(text || ''))));
+  const cipher = encrypted.slice(0, encrypted.length - 16);
+  const tag = encrypted.slice(encrypted.length - 16);
+  const out = new Uint8Array(12 + 16 + cipher.length);
+  out.set(iv, 0);
+  out.set(tag, 12);
+  out.set(cipher, 28);
+  return ENC_MARKER + bytesToB64(out);
+}
+
+async function decryptArticleBody(body) {
+  const text = String(body || '').trim();
+  if (!text.startsWith(ENC_MARKER)) throw new Error('正文不是有效密文');
+  const key = await getArticleKey();
+  const raw = b64ToBytes(text.slice(ENC_MARKER.length));
+  if (raw.length < 28) throw new Error('密文格式不正确');
+  const iv = raw.slice(0, 12);
+  const tag = raw.slice(12, 28);
+  const cipher = raw.slice(28);
+  const combined = new Uint8Array(cipher.length + 16);
+  combined.set(cipher, 0);
+  combined.set(tag, cipher.length);
+  try {
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, combined);
+    return new TextDecoder().decode(plain);
+  } catch (e) {
+    throw new Error('正文解密失败：密钥不匹配或密文已损坏');
+  }
+}
+
+/* ---------------- front-matter ---------------- */
+function splitFm(raw) {
+  const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(raw);
+  return m ? { fm: m[1], body: m[2] } : { fm: '', body: raw };
+}
+
+function unquote(v) {
+  v = String(v || '').trim();
+  if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
+    return v.slice(1, -1).replace(/\\"/g, '"');
+  }
+  return v;
+}
+
+function quote(v) {
+  return '"' + String(v).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
+}
+
+function collectList(lines, index) {
+  const line = lines[index];
+  const inline = line.replace(/^\s*\w+\s*:\s*/, '').trim();
+  if (inline.startsWith('[')) {
+    return inline.replace(/^\[|\]$/g, '').split(',').map((s) => unquote(s)).filter(Boolean);
+  }
+  const out = [];
+  for (let i = index + 1; i < lines.length; i++) {
+    const m = /^\s*-\s+(.*)$/.exec(lines[i]);
+    if (!m) break;
+    out.push(unquote(m[1]));
+  }
+  return out;
+}
+
+function parseFm(fm) {
+  const out = { title: '', date: '', categories: [], tags: [], mathjax: false };
+  if (!fm) return out;
+  const lines = fm.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    let m;
+    if ((m = /^title\s*:\s*(.*)$/.exec(line))) out.title = unquote(m[1]);
+    else if ((m = /^date\s*:\s*(.*)$/.exec(line))) out.date = unquote(m[1]).replace('T', ' ').slice(0, 19);
+    else if (/^categories\s*:/.test(line)) out.categories = collectList(lines, i);
+    else if (/^tags\s*:/.test(line)) out.tags = collectList(lines, i);
+    else if ((m = /^mathjax\s*:\s*(true|false)/.exec(line))) out.mathjax = m[1] === 'true';
+  }
+  return out;
+}
+
+function patchFm(fm, fields) {
+  const lines = fm ? fm.split(/\r?\n/) : [];
+  const kept = [];
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (/^(title|date|mathjax|encrypted)\s*:/.test(line)) continue;
+    if (/^(categories|tags)\s*:/.test(line)) {
+      let j = i + 1;
+      while (j < lines.length && /^\s*-\s+/.test(lines[j])) j++;
+      i = j - 1;
+      continue;
+    }
+    kept.push(line);
+  }
+  const out = [];
+  if (fields.title) out.push('title: ' + quote(fields.title));
+  if (fields.date) out.push('date: ' + quote(fields.date));
+  if (fields.categories.length) {
+    out.push('categories:');
+    fields.categories.forEach((c) => out.push('  - ' + quote(c)));
+  }
+  if (fields.tags.length) {
+    out.push('tags:');
+    fields.tags.forEach((t) => out.push('  - ' + quote(t)));
+  }
+  if (fields.mathjax) out.push('mathjax: true');
+  if (fields.encrypted) out.push('encrypted: true');
+  return out.concat(kept.filter((l) => l.trim() !== '')).join('\n');
+}
+
+function patchTitle(fm, title) {
+  const lines = fm ? fm.split(/\r?\n/) : [];
+  let found = false;
+  const out = lines.map((line) => {
+    if (/^title\s*:/.test(line)) { found = true; return 'title: ' + quote(title); }
+    return line;
+  });
+  if (!found) out.unshift('title: ' + quote(title));
+  return out.join('\n');
+}
+
+function splitList(v) {
+  return String(v || '').split(/[,，]/).map((s) => s.trim()).filter(Boolean);
+}
+
+function toInputValue(v) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(String(v || ''));
+  return m ? m[1] + '-' + m[2] + '-' + m[3] + 'T' + m[4] + ':' + m[5] : '';
+}
+
+function nowLocal() {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) +
+    ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':00';
+}
+
+function isFuture(value) {
+  const t = new Date(String(value || '').replace(' ', 'T')).getTime();
+  return Number.isFinite(t) && t > Date.now();
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+}
+
+/* ---------------- 富文本编辑器 ---------------- */
+
+const COLORS = ['#161209', '#c94a4a', '#e07b39', '#c9a227', '#1a9f7a', '#2d96bd', '#5b6ec9', '#9b51e0', '#ef3982', '#6b7280', '#9b968e', '#ffffff'];
+
+function createRichEditor(host) {
+  host.innerHTML = `
+    <div class="format-toolbar">
+      <select class="tb-select tb-block" title="段落样式">
+        <option value="p">正文</option>
+        <option value="h1">标题 1</option>
+        <option value="h2">标题 2</option>
+        <option value="h3">标题 3</option>
+        <option value="blockquote">引用</option>
+      </select>
+      <select class="tb-select tb-size" title="字号">
+        <option value="">字号</option>
+        <option value="12">12 px</option>
+        <option value="14">14 px</option>
+        <option value="16">16 px</option>
+        <option value="18">18 px</option>
+        <option value="20">20 px</option>
+        <option value="24">24 px</option>
+        <option value="28">28 px</option>
+        <option value="32">32 px</option>
+      </select>
+      <div class="color-wrap">
+        <button type="button" class="tb-btn tb-color" title="字体颜色"><span></span></button>
+        <div class="color-menu">
+          ${COLORS.map((c) => `<button type="button" data-color="${c}" style="background:${c}" title="${c}"></button>`).join('')}
+        </div>
+      </div>
+      <span class="tb-sep"></span>
+      <button type="button" class="tb-btn" data-cmd="bold" title="粗体"><b>B</b></button>
+      <button type="button" class="tb-btn" data-cmd="italic" title="斜体"><i>I</i></button>
+      <button type="button" class="tb-btn" data-cmd="underline" title="下划线"><u>U</u></button>
+      <button type="button" class="tb-btn" data-cmd="strikeThrough" title="中划线"><s>S</s></button>
+      <button type="button" class="tb-btn tb-emdot" title="着重号">着重</button>
+      <span class="tb-sep"></span>
+      <button type="button" class="tb-btn" data-cmd="insertUnorderedList" title="项目符号">• 列表</button>
+      <button type="button" class="tb-btn" data-cmd="insertOrderedList" title="编号列表">1. 列表</button>
+      <button type="button" class="tb-btn tb-quote" title="引用">引用</button>
+      <button type="button" class="tb-btn tb-code" title="代码块">代码块</button>
+      <button type="button" class="tb-btn tb-link" title="插入链接">链接</button>
+      <button type="button" class="tb-btn tb-clear" title="清除格式">清除格式</button>
+      <span class="tb-sep"></span>
+      <button type="button" class="tb-btn" data-cmd="undo" title="撤销">撤销</button>
+      <button type="button" class="tb-btn" data-cmd="redo" title="重做">重做</button>
+      <span class="spacer"></span>
+      <div class="mode-switch">
+        <button type="button" data-mode="rich" class="active">富文本</button>
+        <button type="button" data-mode="md">Markdown</button>
+      </div>
+    </div>
+    <div class="rich-editor" contenteditable="true" spellcheck="false" data-placeholder="在这里写作，像 Word 一样直接排版…"></div>
+    <textarea class="body-input hidden" spellcheck="false" placeholder="Markdown 源码"></textarea>
+  `;
+
+  const editor = host.querySelector('.rich-editor');
+  const textarea = host.querySelector('.body-input');
+  const toolbar = host.querySelector('.format-toolbar');
+  const blockSelect = host.querySelector('.tb-block');
+  const sizeSelect = host.querySelector('.tb-size');
+  const colorWrap = host.querySelector('.color-wrap');
+  const colorMenu = host.querySelector('.color-menu');
+  const modeBtns = Array.from(host.querySelectorAll('.mode-switch button'));
+
+  let editorMode = 'rich';
+  let savedRange = null;
+
+  function saveSelection() {
+    const sel = window.getSelection();
+    if (sel && sel.rangeCount) savedRange = sel.getRangeAt(0).cloneRange();
+  }
+
+  function restoreSelection() {
+    editor.focus();
+    if (!savedRange) return;
+    try {
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(savedRange);
+    } catch (e) { /* ignore */ }
+  }
+
+  function exec(cmd, value) {
+    restoreSelection();
+    document.execCommand(cmd, false, value);
+    saveSelection();
+    editor.focus();
+    dirty = true;
+  }
+
+  function wrapStyle(apply) {
+    restoreSelection();
+    const sel = window.getSelection();
+    if (!sel || !sel.rangeCount) return;
+    const range = sel.getRangeAt(0);
+    if (range.collapsed) return;
+
+    const span = document.createElement('span');
+    apply(span);
+    try {
+      range.surroundContents(span);
+    } catch (e) {
+      span.appendChild(range.extractContents());
+      range.insertNode(span);
+    }
+    const r = document.createRange();
+    r.selectNodeContents(span);
+    sel.removeAllRanges();
+    sel.addRange(r);
+    savedRange = r.cloneRange();
+    editor.focus();
+    dirty = true;
+  }
+
+  function insertHtml(html) {
+    restoreSelection();
+    document.execCommand('insertHTML', false, html);
+    saveSelection();
+    editor.focus();
+    dirty = true;
+  }
+
+  function clearFormat() {
+    restoreSelection();
+    document.execCommand('removeFormat');
+    const sel = window.getSelection();
+    if (!sel || !sel.rangeCount) return;
+    const range = sel.getRangeAt(0);
+    const root = range.commonAncestorContainer.nodeType === 1
+      ? range.commonAncestorContainer
+      : range.commonAncestorContainer.parentElement;
+    if (!root) return;
+    const spans = Array.from(root.querySelectorAll('span'));
+    if (root.tagName === 'SPAN') spans.unshift(root);
+    spans.forEach((span) => {
+      try {
+        if (range.intersectsNode(span)) span.replaceWith(...Array.from(span.childNodes));
+      } catch (e) { /* ignore */ }
+    });
+    editor.focus();
+    dirty = true;
+  }
+
+  toolbar.querySelectorAll('button').forEach((btn) => {
+    btn.addEventListener('mousedown', (e) => e.preventDefault());
+  });
+
+  toolbar.querySelectorAll('[data-cmd]').forEach((btn) => {
+    btn.addEventListener('click', () => exec(btn.dataset.cmd));
+  });
+
+  blockSelect.addEventListener('change', () => {
+    exec('formatBlock', blockSelect.value);
+    blockSelect.value = 'p';
+  });
+
+  sizeSelect.addEventListener('change', () => {
+    const px = sizeSelect.value;
+    sizeSelect.value = '';
+    if (!px) return;
+    wrapStyle((span) => { span.style.fontSize = px + 'px'; });
+  });
+
+  host.querySelector('.tb-color').addEventListener('click', (e) => {
+    e.stopPropagation();
+    colorMenu.classList.toggle('show');
+  });
+
+  colorMenu.querySelectorAll('[data-color]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      wrapStyle((span) => { span.style.color = btn.dataset.color; });
+      colorMenu.classList.remove('show');
+    });
+  });
+
+  host.querySelector('.tb-emdot').addEventListener('click', () => {
+    wrapStyle((span) => { span.className = 'em-dot'; });
+  });
+
+  host.querySelector('.tb-quote').addEventListener('click', () => exec('formatBlock', 'blockquote'));
+
+  host.querySelector('.tb-link').addEventListener('click', () => {
+    const url = prompt('链接地址：', 'https://');
+    if (!url) return;
+    restoreSelection();
+    const sel = window.getSelection();
+    if (sel && sel.isCollapsed) {
+      insertHtml(`<a href="${escapeHtml(url)}">${escapeHtml(url)}</a>`);
+    } else {
+      exec('createLink', url);
+    }
+  });
+
+  host.querySelector('.tb-code').addEventListener('click', () => {
+    restoreSelection();
+    const sel = window.getSelection();
+    const text = sel && !sel.isCollapsed ? sel.toString() : '代码';
+    insertHtml(`<pre><code>${escapeHtml(text)}</code></pre><p><br></p>`);
+  });
+
+  host.querySelector('.tb-clear').addEventListener('click', clearFormat);
+
+  function setMode(next) {
+    if (next === editorMode) return;
+    if (next === 'md') {
+      textarea.value = htmlToMd(editor.innerHTML);
+      editor.classList.add('hidden');
+      textarea.classList.remove('hidden');
+    } else {
+      editor.innerHTML = mdToHtml(textarea.value);
+      editor.classList.remove('hidden');
+      textarea.classList.add('hidden');
+    }
+    editorMode = next;
+    toolbar.classList.toggle('md-mode', editorMode === 'md');
+    modeBtns.forEach((b) => b.classList.toggle('active', b.dataset.mode === editorMode));
+  }
+
+  modeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => setMode(btn.dataset.mode));
+  });
+
+  /* 粘贴/拖拽图片：压缩后上传，不写入 base64 */
+  async function uploadAndInsert(files) {
+    for (const file of files) {
+      try {
+        const compressed = await compressImage(file);
+        const res = await uploadImage(compressed, 'source/images/posts');
+        insertHtml(`<img src="${res.url}" alt="${escapeHtml(file.name || 'image')}">`);
+        msg('图片已上传', 'ok');
+      } catch (e) {
+        msg('图片上传失败：' + e.message, 'error');
+      }
+    }
+  }
+
+  editor.addEventListener('paste', (e) => {
+    const items = e.clipboardData && e.clipboardData.items;
+    if (!items) return;
+    const files = [];
+    for (const item of items) {
+      if (item.kind === 'file' && item.type.indexOf('image/') === 0) {
+        const f = item.getAsFile();
+        if (f) files.push(f);
+      }
+    }
+    if (files.length) {
+      e.preventDefault();
+      saveSelection();
+      uploadAndInsert(files);
+    }
+  });
+
+  editor.addEventListener('dragover', (e) => e.preventDefault());
+
+  editor.addEventListener('drop', (e) => {
+    const files = Array.from((e.dataTransfer && e.dataTransfer.files) || [])
+      .filter((f) => f.type.indexOf('image/') === 0);
+    if (!files.length) return;
+    e.preventDefault();
+    const range = document.caretRangeFromPoint
+      ? document.caretRangeFromPoint(e.clientX, e.clientY)
+      : null;
+    if (range) {
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      savedRange = range.cloneRange();
+    } else {
+      saveSelection();
+    }
+    uploadAndInsert(files);
+  });
+
+  editor.addEventListener('keyup', saveSelection);
+  editor.addEventListener('mouseup', saveSelection);
+  editor.addEventListener('input', () => { saveSelection(); dirty = true; });
+  textarea.addEventListener('input', () => { dirty = true; });
+
+  document.addEventListener('selectionchange', () => {
+    if (document.activeElement !== editor) return;
+    saveSelection();
+    toolbar.querySelectorAll('[data-cmd]').forEach((btn) => {
+      if (!['bold', 'italic', 'underline', 'strikeThrough'].includes(btn.dataset.cmd)) return;
+      let active = false;
+      try { active = document.queryCommandState(btn.dataset.cmd); } catch (e) { /* ignore */ }
+      btn.classList.toggle('active', active);
+    });
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!colorWrap.contains(e.target)) colorMenu.classList.remove('show');
+  });
+
+  return {
+    host,
+    editor,
+    textarea,
+    getMode: () => editorMode,
+    setContent(html, markdown) {
+      editor.innerHTML = html || '';
+      textarea.value = markdown || '';
+    },
+    setMarkdown(md) { textarea.value = md || ''; },
+    getMarkdown() {
+      return editorMode === 'rich' ? htmlToMd(editor.innerHTML) : textarea.value;
+    },
+    insertImage(html, md) {
+      if (editorMode === 'rich') {
+        insertHtml(html);
+      } else {
+        const start = textarea.selectionStart;
+        const end = textarea.selectionEnd;
+        textarea.value = textarea.value.slice(0, start) + md + textarea.value.slice(end);
+        textarea.selectionStart = textarea.selectionEnd = start + md.length;
+        textarea.focus();
+        dirty = true;
+      }
+    }
+  };
+}
+
+const editor = createRichEditor($('#editor-body'));
+
+/** 取当前正文 Markdown；保存前把漏网的 base64 图片上传成文件 */
+async function getEditorBody() {
+  if (editor.getMode() === 'rich') {
+    const html = await externalizeDataImages(editor.editor.innerHTML);
+    return htmlToMd(html);
+  }
+  return externalizeDataImages(editor.textarea.value);
+}
+
+/* ---------------- 连接 / 列表 ---------------- */
+async function connect() {
+  cfg.owner = $('#owner').value.trim();
+  cfg.repo = $('#repo').value.trim() || (cfg.owner + '.github.io');
+  cfg.branch = $('#branch').value.trim() || 'main';
+  cfg.token = $('#token').value.trim();
+  cfg.key = $('#key').value.trim();
+  if (!cfg.owner || !cfg.token) return msg('请填写用户名和 Token', 'error');
+
+  const btn = $('#connect');
+  btn.disabled = true;
+  btn.textContent = '连接中…';
+  try {
+    await gh(`/repos/${cfg.owner}/${cfg.repo}`);
+    if (cfg.key) await getArticleKey();
+    saveConfig();
+    updateSiteLink();
+    await refreshList();
+    msg('连接成功', 'ok');
+  } catch (e) {
+    msg('连接失败：' + e.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '连接';
+  }
+}
+
+async function refreshList() {
+  if (mode === 'media') {
+    renderList();
+    if (cfg.token) await loadMedia();
+    else renderMedia();
+    return;
+  }
+  if (!cfg.token) return renderList();
+  try {
+    if (mode === 'page') {
+      await loadPages();
+    } else {
+      await loadItems();
+    }
+    $('#note').classList.remove('show');
+  } catch (e) {
+    if (e.status === 404) {
+      $('#note').innerHTML = '仓库里还没有 <code>' + DIRS[mode] + '</code> 目录。' +
+        '需要先把本地博客的 <code>source/</code> 传到仓库，在线后台才能使用。';
+      $('#note').classList.add('show');
+      items = [];
+      renderList();
+    } else {
+      msg(e.message, 'error');
+    }
+  }
+}
+
+async function loadItems() {
+  try {
+    const data = await gh(contentsPath(DIRS[mode]) + '?ref=' + encodeURIComponent(cfg.branch));
+    items = (Array.isArray(data) ? data : [])
+      .filter((f) => f.type === 'file' && /\.md$/i.test(f.name))
+      .map((f) => ({ name: f.name, sha: f.sha, size: f.size }));
+  } catch (e) {
+    if (e.status !== 404) throw e;
+    items = [];
+  }
+  renderList();
+}
+
+async function loadPages() {
+  const data = await gh(contentsPath('source') + '?ref=' + encodeURIComponent(cfg.branch));
+  const dirs = (Array.isArray(data) ? data : [])
+    .filter((d) => d.type === 'dir' && d.name !== 'images' && !d.name.startsWith('_') && !d.name.startsWith('.'));
+  pages = [];
+  for (const d of dirs) {
+    try {
+      const f = await gh(contentsPath('source/' + d.name + '/index.md') + '?ref=' + encodeURIComponent(cfg.branch));
+      pages.push({ name: d.name, path: 'source/' + d.name + '/index.md', sha: f.sha });
+    } catch (e) {
+      if (e.status !== 404) throw e;
+    }
+  }
+  renderList();
+}
+
+function renderList() {
+  if (mode === 'media') return renderMediaList();
+  const kw = $('#search').value.trim().toLowerCase();
+  const ul = $('#list');
+  ul.innerHTML = '';
+  const source = mode === 'page' ? pages : items;
+  const filtered = source.filter((f) => !kw || f.name.toLowerCase().includes(kw));
+
+  if (!filtered.length) {
+    const li = document.createElement('li');
+    li.textContent = kw ? '没有匹配内容' : (mode === 'page' ? '暂无页面' : (mode === 'draft' ? '暂无草稿' : '暂无文章'));
+    li.style.color = '#6b7280';
+    ul.appendChild(li);
+    return;
+  }
+
+  filtered.forEach((f) => {
+    const li = document.createElement('li');
+    if (current && current.mode === mode && current.name === f.name) li.className = 'active';
+
+    const title = document.createElement('div');
+    title.className = 'li-title';
+    title.textContent = f.name.replace(/\.md$/i, '');
+
+    const meta = document.createElement('div');
+    meta.className = 'li-meta';
+    if (mode === 'page') {
+      meta.textContent = '/' + f.name + '/';
+    } else {
+      const badge = document.createElement('span');
+      badge.className = 'badge ' + (mode === 'draft' ? 'draft' : 'schedule');
+      badge.textContent = mode === 'draft' ? '草稿' : '文章';
+      meta.appendChild(badge);
+    }
+
+    li.appendChild(title);
+    li.appendChild(meta);
+    li.addEventListener('click', () => openItem(f).catch((e) => msg(e.message, 'error')));
+    ul.appendChild(li);
+  });
+}
+
+/* ---------------- 编辑 ---------------- */
+async function openItem(entry) {
+  const path = mode === 'page' ? entry.path : DIRS[mode] + '/' + entry.name;
+  const data = await gh(contentsPath(path) + '?ref=' + encodeURIComponent(cfg.branch));
+  const raw = b64decode(data.content);
+  const parts = splitFm(raw);
+  const fields = parseFm(parts.fm);
+  let body = parts.body;
+  const flagged = mode !== 'page' && /^encrypted\s*:\s*true\s*$/im.test(parts.fm || '');
+  if (mode !== 'page' && (flagged || /^\s*ENC1:/.test(body))) {
+    try {
+      body = await decryptArticleBody(body);
+    } catch (e) {
+      msg('解密失败：' + e.message, 'error');
+      return;
+    }
+  }
+
+  current = { mode, name: entry.name, path, sha: data.sha };
+  currentFm = parts.fm;
+
+  $('#empty').style.display = 'none';
+  $('#editor').style.display = 'flex';
+  $('#file-name').textContent = path;
+  $('#f-title').value = fields.title || entry.name.replace(/\.md$/i, '');
+  $('#f-date').value = toInputValue(fields.date);
+  $('#f-categories').value = fields.categories.join(', ');
+  $('#f-tags').value = fields.tags.join(', ');
+  $('#f-mathjax').checked = fields.mathjax;
+  editor.setContent(mdToHtml(body), body);
+  dirty = false;
+  syncModeUI();
+  updateSchedule();
+  renderList();
+}
+
+function syncModeUI() {
+  const isPage = mode === 'page';
+  document.querySelectorAll('.post-only').forEach((el) => el.classList.toggle('hidden', isPage));
+  $('#btn-publish').classList.toggle('hidden', mode !== 'draft');
+}
+
+function updateSchedule() {
+  const value = $('#f-date').value;
+  const el = $('#sched');
+  if (mode === 'page' || !value || !isFuture(value)) {
+    el.classList.add('hidden');
+    return;
+  }
+  el.classList.remove('hidden');
+  el.textContent = '定时发布 · ' + new Date(value).toLocaleString('zh-CN', { hour12: false });
+}
+
+async function saveFile() {
+  if (!current) return;
+  const btn = $('#btn-save');
+  btn.disabled = true;
+  try {
+    let raw;
+    const body = await getEditorBody();
+    if (current.mode === 'page') {
+      raw = '---\n' + patchTitle(currentFm, $('#f-title').value.trim() || current.name) + '\n---\n\n' +
+        body.replace(/^\n+/, '');
+    } else {
+      const fields = {
+        title: $('#f-title').value.trim(),
+        date: $('#f-date').value ? $('#f-date').value.replace('T', ' ') + ':00' : '',
+        categories: splitList($('#f-categories').value),
+        tags: splitList($('#f-tags').value),
+        mathjax: $('#f-mathjax').checked,
+        encrypted: true
+      };
+      const encryptedBody = await encryptArticleBody(body);
+      raw = '---\n' + patchFm(currentFm, fields) + '\n---\n\n' + encryptedBody;
+    }
+
+    const res = await gh(contentsPath(current.path), {
+      method: 'PUT',
+      body: JSON.stringify({
+        message: '更新：' + current.path,
+        content: b64encode(raw),
+        sha: current.sha,
+        branch: cfg.branch
+      })
+    });
+    current.sha = res.content.sha;
+    currentFm = splitFm(raw).fm;
+    editor.setMarkdown(body);
+    dirty = false;
+    msg('已提交到仓库，Actions 会自动构建', 'ok');
+    await refreshList();
+  } catch (e) {
+    msg('保存失败：' + e.message, 'error');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function newItem() {
+  if (!cfg.token) return msg('请先连接仓库', 'error');
+
+  if (mode === 'page') {
+    const name = prompt('页面目录名（英文，例如 links）：', 'links');
+    if (name === null) return;
+    const clean = name.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+    if (!clean) return msg('目录名只能包含字母、数字、- 和 _', 'error');
+    const title = prompt('页面标题：', clean) || clean;
+    try {
+      const raw = '---\ntitle: ' + quote(title) + '\ndate: ' + quote(nowLocal()) + '\nlayout: page\n---\n\n';
+      await gh(contentsPath('source/' + clean + '/index.md'), {
+        method: 'PUT',
+        body: JSON.stringify({ message: '新增页面：' + clean, content: b64encode(raw), branch: cfg.branch })
+      });
+      msg('页面已创建', 'ok');
+      await loadPages();
+    } catch (e) {
+      msg('创建失败：' + e.message, 'error');
+    }
+    return;
+  }
+
+  const label = mode === 'draft' ? '草稿' : '文章';
+  const title = prompt('新' + label + '标题：', mode === 'draft' ? '未命名草稿' : '未命名文章');
+  if (title === null) return;
+  const clean = title.trim() || '未命名';
+  const name = clean.replace(/[\\/:*?"<>|]/g, '-') + '.md';
+  try {
+    const fm = mode === 'draft'
+      ? 'title: ' + quote(clean) + '\nencrypted: true\n'
+      : 'title: ' + quote(clean) + '\ndate: ' + quote(nowLocal()) + '\ncategories:\ntags:\nencrypted: true\n';
+    const raw = '---\n' + fm + '---\n\n' + await encryptArticleBody('');
+    await gh(contentsPath(DIRS[mode] + '/' + name), {
+      method: 'PUT',
+      body: JSON.stringify({ message: '新建' + label + '：' + clean, content: b64encode(raw), branch: cfg.branch })
+    });
+    msg('已创建', 'ok');
+    await loadItems();
+    await openItem({ name, sha: null });
+  } catch (e) {
+    msg('创建失败：' + e.message, 'error');
+  }
+}
+
+async function deleteItem() {
+  if (!current) return;
+  if (!confirm('确定从仓库删除「' + current.path + '」？\nGitHub 提交历史里仍可找回。')) return;
+  try {
+    await gh(contentsPath(current.path), {
+      method: 'DELETE',
+      body: JSON.stringify({ message: '删除：' + current.path, sha: current.sha, branch: cfg.branch })
+    });
+    current = null;
+    $('#editor').style.display = 'none';
+    $('#empty').style.display = 'block';
+    msg('已删除', 'ok');
+    await refreshList();
+  } catch (e) {
+    msg('删除失败：' + e.message, 'error');
+  }
+}
+
+async function publishDraft() {
+  if (!current || current.mode !== 'draft') return;
+  if (!confirm('把这篇草稿发布为文章？\n日期为空会用当前时间，未来日期则定时发布。')) return;
+  const btn = $('#btn-publish');
+  btn.disabled = true;
+  try {
+    const date = $('#f-date').value
+      ? $('#f-date').value.replace('T', ' ') + ':00'
+      : nowLocal();
+    const fields = {
+      title: $('#f-title').value.trim(),
+      date,
+      categories: splitList($('#f-categories').value),
+      tags: splitList($('#f-tags').value),
+      mathjax: $('#f-mathjax').checked,
+      encrypted: true
+    };
+    const body = await getEditorBody();
+    const encryptedBody = await encryptArticleBody(body);
+    const raw = '---\n' + patchFm(currentFm, fields) + '\n---\n\n' + encryptedBody;
+    const name = current.name;
+
+    await gh(contentsPath(DIRS.post + '/' + name), {
+      method: 'PUT',
+      body: JSON.stringify({
+        message: '发布文章：' + (fields.title || name),
+        content: b64encode(raw),
+        branch: cfg.branch
+      })
+    });
+    await gh(contentsPath(DIRS.draft + '/' + name), {
+      method: 'DELETE',
+      body: JSON.stringify({ message: '草稿转为文章：' + name, sha: current.sha, branch: cfg.branch })
+    });
+
+    current = null;
+    $('#editor').style.display = 'none';
+    $('#empty').style.display = 'block';
+    msg(isFuture(date) ? '已发布，将于 ' + date + ' 自动上线' : '已发布', 'ok');
+    await loadItems();
+  } catch (e) {
+    msg('发布失败：' + e.message, 'error');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/* ---------------- 图片 ---------------- */
+function readAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+    r.readAsDataURL(file);
+  });
+}
+
+async function uploadImage(file, dir) {
+  const folder = dir || 'source/images';
+  const dataUrl = await readAsDataUrl(file);
+  const base64 = String(dataUrl).split(',')[1];
+  let name = file.name.replace(/[\\/:*?"<>|]/g, '-');
+  let path = folder + '/' + name;
+  let sha;
+  try {
+    const existing = await gh(contentsPath(path) + '?ref=' + encodeURIComponent(cfg.branch));
+    sha = existing.sha;
+    name = name.replace(/(\.[^.]+)$/, '-' + Date.now() + '$1');
+    path = folder + '/' + name;
+  } catch (e) {
+    if (e.status !== 404) throw e;
+  }
+  await gh(contentsPath(path), {
+    method: 'PUT',
+    body: JSON.stringify({
+      message: '上传图片：' + name,
+      content: base64,
+      branch: cfg.branch,
+      ...(sha ? { sha } : {})
+    })
+  });
+  const urlDir = folder.replace(/^source\//, '');
+  return { name, url: '/' + urlDir + '/' + encodeURIComponent(name) };
+}
+
+/* ---------------- 图片管理 ---------------- */
+
+function formatBytes(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / 1024 / 1024).toFixed(2) + ' MB';
+}
+
+function mediaUrlOf(rel) {
+  return '/images/' + rel.split('/').map(encodeURIComponent).join('/');
+}
+
+function markdownOfImage(img) {
+  return `![${img.name}](${mediaUrlOf(img.rel)})`;
+}
+
+function rawImageUrl(repoPath) {
+  const encoded = repoPath.split('/').map(encodeURIComponent).join('/');
+  return `https://raw.githubusercontent.com/${cfg.owner}/${cfg.repo}/${encodeURIComponent(cfg.branch)}/${encoded}?v=${mediaBust}`;
+}
+
+async function fetchRepoImages(dir) {
+  let data;
+  try {
+    data = await gh(contentsPath(dir) + '?ref=' + encodeURIComponent(cfg.branch));
+  } catch (e) {
+    if (e.status === 404) return [];
+    throw e;
+  }
+  const out = [];
+  for (const entry of (Array.isArray(data) ? data : [])) {
+    if (entry.type === 'dir') {
+      out.push(...await fetchRepoImages(entry.path));
+    } else if (entry.type === 'file' && MEDIA_EXT_RE.test(entry.name)) {
+      out.push(entry);
+    }
+  }
+  return out;
+}
+
+async function parseStoredMediaDoc(file, kind, raw, sha, fallbackTitle) {
+  const parts = splitFm(raw);
+  const fm = parseFm(parts.fm);
+  let body = parts.body;
+  let encrypted = false;
+  const flagged = /^encrypted\s*:\s*true\s*$/im.test(parts.fm || '');
+  if (flagged || /^\s*ENC1:/.test(body)) {
+    body = await decryptArticleBody(body);
+    encrypted = true;
+  }
+  const title = fm.title || fallbackTitle || file.split('/').pop().replace(/\.md$/i, '');
+  return { file, kind, title, content: body, fm: parts.fm, encrypted, sha };
+}
+
+async function fetchDocsInDir(dir, kind) {
+  let data;
+  try {
+    data = await gh(contentsPath(dir) + '?ref=' + encodeURIComponent(cfg.branch));
+  } catch (e) {
+    if (e.status === 404) return [];
+    throw e;
+  }
+  const files = (Array.isArray(data) ? data : []).filter((f) => f.type === 'file' && /\.md$/i.test(f.name));
+  return Promise.all(files.map(async (f) => {
+    const data = await gh(contentsPath(f.path) + '?ref=' + encodeURIComponent(cfg.branch));
+    return parseStoredMediaDoc(f.path, kind, b64decode(data.content), data.sha, f.name.replace(/\.md$/i, ''));
+  }));
+}
+
+async function fetchMediaDocs() {
+  const [posts, drafts] = await Promise.all([
+    fetchDocsInDir(DIRS.post, 'post'),
+    fetchDocsInDir(DIRS.draft, 'draft')
+  ]);
+  const pageDocs = [];
+  try {
+    const root = await gh(contentsPath('source') + '?ref=' + encodeURIComponent(cfg.branch));
+    const dirs = (Array.isArray(root) ? root : [])
+      .filter((d) => d.type === 'dir' && d.name !== 'images' && !d.name.startsWith('_') && !d.name.startsWith('.'));
+    const docs = await Promise.all(dirs.map(async (d) => {
+      const p = d.path + '/index.md';
+      try {
+        const data = await gh(contentsPath(p) + '?ref=' + encodeURIComponent(cfg.branch));
+        return await parseStoredMediaDoc(p, 'page', b64decode(data.content), data.sha, d.name);
+      } catch (e) {
+        if (e.status === 404) return null;
+        throw e;
+      }
+    }));
+    docs.filter(Boolean).forEach((d) => pageDocs.push(d));
+  } catch (e) {
+    if (e.status !== 404) throw e;
+  }
+  return [...posts, ...drafts, ...pageDocs];
+}
+
+const IMAGE_REF_RE = /\/images\/([^\s"'<>()[\]{}]+)/g;
+
+function decodeImageRefTail(tail) {
+  const clean = tail.replace(/[?#].*$/, '').replace(/[.,;:!]+$/, '');
+  try { return decodeURIComponent(clean); } catch (e) { return clean; }
+}
+
+function buildRefMap(docs) {
+  const map = new Map();
+  for (const doc of docs) {
+    const seen = new Set();
+    let m;
+    IMAGE_REF_RE.lastIndex = 0;
+    while ((m = IMAGE_REF_RE.exec(doc.content))) {
+      const rel = decodeImageRefTail(m[1]);
+      if (seen.has(rel)) continue;
+      seen.add(rel);
+      if (!map.has(rel)) map.set(rel, []);
+      map.get(rel).push({ file: doc.file, title: doc.title, kind: doc.kind });
+    }
+  }
+  return map;
+}
+
+function replaceImageRefsInText(text, oldRel, newRel) {
+  let touched = 0;
+  const next = text.replace(IMAGE_REF_RE, (token, tail) => {
+    if (decodeImageRefTail(tail) !== oldRel) return token;
+    touched++;
+    const clean = tail.replace(/[?#].*$/, '').replace(/[.,;:!]+$/, '');
+    const suffix = tail.slice(clean.length);
+    const encoded = /%[0-9a-f]{2}/i.test(clean);
+    const target = encoded ? newRel.split('/').map(encodeURIComponent).join('/') : newRel;
+    return '/images/' + target + suffix;
+  });
+  return { text: next, touched };
+}
+
+async function loadMedia() {
+  if (!cfg.token) {
+    mediaImages = [];
+    mediaDocs = [];
+    $('#media-summary').textContent = '先在顶部填写仓库信息并连接，再管理图片。';
+    renderMedia();
+    return;
+  }
+  if (mediaLoading) return;
+  mediaLoading = true;
+  $('#media-summary').textContent = '正在读取图片列表与引用关系…';
+  try {
+    const [files, docs] = await Promise.all([fetchRepoImages('source/images'), fetchMediaDocs()]);
+    mediaDocs = docs;
+    const refMap = buildRefMap(docs);
+    mediaImages = files.map((f) => {
+      const rel = f.path.replace(/^source\/images\//, '');
+      const folder = rel.includes('/') ? rel.slice(0, rel.lastIndexOf('/')) : '';
+      const refs = refMap.get(rel) || [];
+      return {
+        path: f.path, rel, name: f.name, folder, sha: f.sha, size: f.size,
+        url: rawImageUrl(f.path), refs, refCount: refs.length
+      };
+    }).sort((a, b) => a.rel.localeCompare(b.rel));
+    renderMedia();
+  } catch (e) {
+    mediaImages = [];
+    $('#media-summary').textContent = '加载失败：' + e.message;
+    renderMedia();
+    msg('图片加载失败：' + e.message, 'error');
+  } finally {
+    mediaLoading = false;
+  }
+}
+
+function filteredMedia() {
+  const kw = $('#search').value.trim().toLowerCase();
+  return mediaImages.filter((img) => {
+    if (mediaFilter === 'used' && !img.refCount) return false;
+    if (mediaFilter === 'unused' && img.refCount) return false;
+    if (kw && !img.rel.toLowerCase().includes(kw)) return false;
+    return true;
+  });
+}
+
+function renderMedia() {
+  const all = mediaImages;
+  const used = all.filter((i) => i.refCount > 0).length;
+  const unused = all.length - used;
+  $('#m-count-all').textContent = all.length;
+  $('#m-count-used').textContent = used;
+  $('#m-count-unused').textContent = unused;
+  const totalSize = all.reduce((s, i) => s + i.size, 0);
+  $('#media-summary').textContent = all.length
+    ? `共 ${all.length} 张 · ${formatBytes(totalSize)} · 已引用 ${used} 张 · 未引用 ${unused} 张`
+    : (cfg.token ? '仓库里还没有图片' : '先在顶部填写仓库信息并连接，再管理图片。');
+  $('#media-clean-btn').classList.toggle('hidden', !(mediaFilter === 'unused' && unused > 0));
+  document.querySelectorAll('#media-filter button').forEach((b) => {
+    b.classList.toggle('active', b.dataset.filter === mediaFilter);
+  });
+
+  const list = filteredMedia();
+  const grid = $('#media-grid');
+  grid.innerHTML = '';
+  if (!list.length) {
+    const empty = document.createElement('div');
+    empty.className = 'm-empty';
+    empty.textContent = all.length ? '没有符合条件的图片' : (cfg.token ? '仓库里还没有图片，点击右上角上传' : '连接仓库后显示图片列表');
+    grid.appendChild(empty);
+  } else {
+    list.forEach((img) => {
+      const card = document.createElement('div');
+      card.className = 'm-card' + (img.refCount ? '' : ' unused');
+
+      const thumb = document.createElement('div');
+      thumb.className = 'm-thumb';
+      thumb.title = '点击预览 / 编辑';
+      const el = document.createElement('img');
+      el.src = img.url;
+      el.alt = img.name;
+      el.loading = 'lazy';
+      thumb.appendChild(el);
+      const status = document.createElement('span');
+      status.className = 'm-status' + (img.refCount ? '' : ' unused');
+      status.textContent = img.refCount ? `引用 ${img.refCount}` : '未引用';
+      thumb.appendChild(status);
+      thumb.addEventListener('click', () => openImageModal(img));
+
+      const meta = document.createElement('div');
+      meta.className = 'm-meta';
+      const name = document.createElement('span');
+      name.className = 'm-name';
+      name.textContent = img.rel;
+      name.title = img.rel;
+      const size = document.createElement('span');
+      size.className = 'm-size';
+      size.textContent = formatBytes(img.size);
+      const edit = document.createElement('button');
+      edit.className = 'icon-btn edit';
+      edit.type = 'button';
+      edit.textContent = '编辑';
+      edit.addEventListener('click', (ev) => { ev.stopPropagation(); openImageModal(img); });
+      const del = document.createElement('button');
+      del.className = 'icon-btn';
+      del.type = 'button';
+      del.textContent = '删除';
+      del.addEventListener('click', async (ev) => {
+        ev.stopPropagation();
+        const ok = await deleteMediaImage(img);
+        if (ok) await loadMedia();
+      });
+
+      meta.appendChild(name);
+      meta.appendChild(size);
+      meta.appendChild(edit);
+      meta.appendChild(del);
+      card.appendChild(thumb);
+      card.appendChild(meta);
+      grid.appendChild(card);
+    });
+  }
+  if (mode === 'media') renderMediaList();
+}
+
+function renderMediaList() {
+  const kw = $('#search').value.trim().toLowerCase();
+  const ul = $('#list');
+  ul.innerHTML = '';
+  if (!cfg.token) {
+    const li = document.createElement('li');
+    li.textContent = '请先连接仓库';
+    li.style.color = '#6b7280';
+    ul.appendChild(li);
+    return;
+  }
+  const filtered = filteredMedia();
+  if (!filtered.length) {
+    const li = document.createElement('li');
+    li.textContent = kw ? '没有匹配的图片' : '暂无图片';
+    li.style.color = '#6b7280';
+    ul.appendChild(li);
+    return;
+  }
+  filtered.forEach((img) => {
+    const li = document.createElement('li');
+    if (activeImage && activeImage.path === img.path) li.className = 'active';
+    const title = document.createElement('div');
+    title.className = 'li-title';
+    title.textContent = img.rel;
+    const meta = document.createElement('div');
+    meta.className = 'li-meta';
+    const badge = document.createElement('span');
+    badge.className = 'badge ' + (img.refCount ? 'used' : 'unused');
+    badge.textContent = img.refCount ? '引用 ' + img.refCount : '未引用';
+    const size = document.createElement('span');
+    size.textContent = formatBytes(img.size);
+    meta.appendChild(badge);
+    meta.appendChild(size);
+    li.appendChild(title);
+    li.appendChild(meta);
+    li.addEventListener('click', () => openImageModal(img));
+    ul.appendChild(li);
+  });
+}
+
+async function deleteMediaFile(img) {
+  await gh(contentsPath(img.path), {
+    method: 'DELETE',
+    body: JSON.stringify({ message: '删除图片：' + img.name, sha: img.sha, branch: cfg.branch })
+  });
+}
+
+async function deleteMediaImage(img) {
+  const refs = img.refs || [];
+  let message = `从仓库删除图片 ${img.rel}？\nGitHub 提交历史里仍可找回。`;
+  if (refs.length) {
+    const list = refs.map((r) => `  · ${r.title}（${r.file}）`).join('\n');
+    message = `图片仍被 ${refs.length} 个文档引用：\n${list}\n\n删除后这些文章里的图片会失效，仍要删除吗？`;
+  }
+  if (!confirm(message)) return false;
+  try {
+    await deleteMediaFile(img);
+    mediaBust = Date.now();
+    msg('已删除：' + img.name, 'ok');
+    return true;
+  } catch (e) {
+    msg('删除失败：' + e.message, 'error');
+    return false;
+  }
+}
+
+/* ---- 预览 / 编辑弹窗 ---- */
+
+function isMediaEditable(img) {
+  return !!img && MEDIA_EDIT_RE.test(img.rel);
+}
+
+function mimeForImage(rel) {
+  const ext = (rel.split('.').pop() || '').toLowerCase();
+  return ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg';
+}
+
+function resetEditState() {
+  editState = { rotation: 0, flipH: false, flipV: false, scale: 1 };
+}
+
+function loadOnlineImage(url) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('图片解码失败'));
+    img.src = url;
+  });
+}
+
+async function fetchImageForEdit(img) {
+  const encodedRef = encodeURIComponent(cfg.branch);
+  const headers = {
+    'Accept': 'application/vnd.github.v3.raw',
+    'Authorization': 'Bearer ' + cfg.token,
+    'X-GitHub-Api-Version': '2022-11-28'
+  };
+  const [meta, res] = await Promise.all([
+    gh(contentsPath(img.path) + '?ref=' + encodedRef),
+    fetch(API + contentsPath(img.path) + '?ref=' + encodedRef, { headers })
+  ]);
+  if (!res.ok) throw new Error('读取图片失败 (' + res.status + ')');
+  const blob = await res.blob();
+  return { blob, sha: meta.sha };
+}
+
+function drawEditCanvas() {
+  if (!editBase || !editState) return { width: 0, height: 0 };
+  const canvas = $('#im-canvas');
+  const sw = editBase.naturalWidth;
+  const sh = editBase.naturalHeight;
+  const rot = ((editState.rotation % 360) + 360) % 360;
+  const rotated = rot % 180 !== 0;
+  const baseW = rotated ? sh : sw;
+  const baseH = rotated ? sw : sh;
+  const w = Math.max(1, Math.round(baseW * editState.scale));
+  const h = Math.max(1, Math.round(baseH * editState.scale));
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, w, h);
+  ctx.save();
+  ctx.translate(w / 2, h / 2);
+  ctx.rotate((rot * Math.PI) / 180);
+  ctx.scale(editState.flipH ? -1 : 1, editState.flipV ? -1 : 1);
+  const dw = sw * editState.scale;
+  const dh = sh * editState.scale;
+  ctx.drawImage(editBase, -dw / 2, -dh / 2, dw, dh);
+  ctx.restore();
+  return { width: w, height: h };
+}
+
+function isEditDirty() {
+  return !!editState && (
+    editState.rotation % 360 !== 0 ||
+    editState.flipH ||
+    editState.flipV ||
+    Math.abs(editState.scale - 1) > 1e-4
+  );
+}
+
+function updateOnlineEditButtons() {
+  const editable = isMediaEditable(activeImage) && !!editBase;
+  ['#im-rotate-left', '#im-rotate-right', '#im-flip-h', '#im-flip-v'].forEach((sel) => {
+    $(sel).disabled = !editable;
+  });
+  $('#im-resize').disabled = !editable;
+  const dirty = isEditDirty();
+  $('#im-apply-btn').disabled = !editable || !dirty || editSaving;
+  $('#im-reset-btn').disabled = !editable || !dirty || editSaving;
+  $('#im-edit-hint').textContent = activeImage && !isMediaEditable(activeImage)
+    ? 'GIF / SVG 等格式不支持在线旋转缩放，可使用「替换为新图片」。'
+    : '';
+}
+
+function refreshEditPreview() {
+  if (!editBase || !editState) return;
+  const dims = drawEditCanvas();
+  if (document.activeElement !== $('#im-resize')) $('#im-resize').value = dims.width;
+  updateOnlineEditButtons();
+}
+
+function closeImageModal() {
+  $('#image-modal').classList.add('hidden');
+  document.body.classList.remove('modal-open');
+  activeImage = null;
+  editBase = null;
+  editState = null;
+  if (activeBlobUrl) {
+    URL.revokeObjectURL(activeBlobUrl);
+    activeBlobUrl = null;
+  }
+  if (mode === 'media') renderList();
+}
+
+function mediaInfoRow(label, value) {
+  const row = document.createElement('div');
+  row.className = 'im-info-row';
+  const key = document.createElement('span');
+  key.textContent = label;
+  const val = document.createElement('em');
+  val.textContent = value;
+  val.title = value;
+  row.appendChild(key);
+  row.appendChild(val);
+  return row;
+}
+
+async function openImageModal(img) {
+  if (activeBlobUrl) {
+    URL.revokeObjectURL(activeBlobUrl);
+    activeBlobUrl = null;
+  }
+  activeImage = img;
+  editBase = null;
+  resetEditState();
+  editSaving = false;
+  $('#image-modal').classList.remove('hidden');
+  document.body.classList.add('modal-open');
+
+  $('#im-name').textContent = img.name;
+  $('#im-name').title = img.path;
+  const badge = $('#im-badge');
+  badge.textContent = img.refCount ? `引用 ${img.refCount}` : '未引用';
+  badge.className = 'badge ' + (img.refCount ? 'used' : 'unused');
+
+  const info = $('#im-info');
+  info.innerHTML = '';
+  info.appendChild(mediaInfoRow('引用路径', mediaUrlOf(img.rel)));
+  info.appendChild(mediaInfoRow('仓库路径', img.path));
+  info.appendChild(mediaInfoRow('大小', formatBytes(img.size)));
+  const dimsRow = mediaInfoRow('尺寸', '读取中…');
+  info.appendChild(dimsRow);
+
+  const refList = $('#im-refs');
+  refList.innerHTML = '';
+  if (!img.refs.length) {
+    const li = document.createElement('li');
+    li.className = 'im-ref-empty';
+    li.textContent = '没有被任何文章、草稿或页面引用，可安全清理';
+    refList.appendChild(li);
+  } else {
+    img.refs.forEach((r) => {
+      const li = document.createElement('li');
+      li.className = 'im-ref-item';
+      const main = document.createElement('div');
+      main.className = 'im-ref-main';
+      const title = document.createElement('strong');
+      title.textContent = r.title;
+      const file = document.createElement('span');
+      file.textContent = r.file;
+      main.appendChild(title);
+      main.appendChild(file);
+      const open = document.createElement('button');
+      open.type = 'button';
+      open.className = 'btn-sm';
+      open.textContent = '打开';
+      open.addEventListener('click', () => openMediaRef(r));
+      li.appendChild(main);
+      li.appendChild(open);
+      refList.appendChild(li);
+    });
+  }
+
+  $('#im-rename').value = img.name;
+  $('#im-loading').textContent = '读取中…';
+  $('#im-loading').classList.remove('hidden');
+  $('#im-canvas').classList.add('hidden');
+  updateOnlineEditButtons();
+  if (mode === 'media') renderList();
+
+  try {
+    const { blob, sha } = await fetchImageForEdit(img);
+    if (activeImage !== img) return;
+    img.sha = sha;
+    activeBlobUrl = URL.createObjectURL(blob);
+    const loaded = await loadOnlineImage(activeBlobUrl);
+    if (activeImage !== img) return;
+    editBase = loaded;
+    resetEditState();
+    $('#im-loading').classList.add('hidden');
+    $('#im-canvas').classList.remove('hidden');
+    const val = dimsRow.querySelector('em');
+    val.textContent = `${loaded.naturalWidth} × ${loaded.naturalHeight} px`;
+    val.title = val.textContent;
+    const dims = drawEditCanvas();
+    $('#im-resize').value = dims.width;
+    updateOnlineEditButtons();
+  } catch (e) {
+    if (activeImage !== img) return;
+    $('#im-loading').textContent = '图片读取失败：' + e.message;
+  }
+}
+
+async function openMediaRef(ref) {
+  closeImageModal();
+  const next = ref.kind;
+  await switchMode(next);
+  if (next === 'page') {
+    const name = ref.file.split('/')[1];
+    const entry = pages.find((p) => p.name === name);
+    if (entry) await openItem(entry);
+    else msg('未找到页面：' + name, 'error');
+  } else {
+    const name = ref.file.split('/').pop();
+    try { await openItem({ name }); } catch (e) { msg(e.message, 'error'); }
+  }
+}
+
+async function putImageContent(img, dataUrl, message) {
+  const content = String(dataUrl).split(',')[1];
+  const res = await gh(contentsPath(img.path), {
+    method: 'PUT',
+    body: JSON.stringify({
+      message: message || ('更新图片：' + img.name),
+      content,
+      sha: img.sha,
+      branch: cfg.branch
+    })
+  });
+  if (res && res.content) img.sha = res.content.sha;
+  mediaBust = Date.now();
+  return res;
+}
+
+async function afterImageWrite(path) {
+  await loadMedia();
+  const updated = mediaImages.find((i) => i.path === path);
+  if (updated) openImageModal(updated);
+  else closeImageModal();
+}
+
+async function switchMode(next) {
+  mode = next;
+  document.querySelectorAll('#mode button').forEach((b) => b.classList.toggle('active', b.dataset.mode === next));
+  current = null;
+  $('#editor').style.display = 'none';
+  $('#media-panel').classList.toggle('show', next === 'media');
+  syncModeUI();
+  if (next === 'media') {
+    $('#empty').style.display = 'none';
+    $('#new').classList.add('hidden');
+    $('#search').placeholder = '搜索图片…';
+    $('#search').value = '';
+    renderList();
+    await loadMedia();
+    return;
+  }
+  $('#new').classList.remove('hidden');
+  $('#search').placeholder = '搜索标题…';
+  $('#search').value = '';
+  $('#empty').style.display = 'block';
+  $('#empty').innerHTML = next === 'page'
+    ? '选择左侧页面编辑，例如 About。'
+    : (next === 'draft' ? '选择或新建一篇草稿。' : '选择或新建一篇文章。');
+  await refreshList();
+}
+
+/* ---- 图片管理事件 ---- */
+
+document.querySelectorAll('[data-close-modal]').forEach((el) => el.addEventListener('click', closeImageModal));
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !$('#image-modal').classList.contains('hidden')) closeImageModal();
+});
+
+document.querySelectorAll('#media-filter button').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    mediaFilter = btn.dataset.filter;
+    renderMedia();
+  });
+});
+
+$('#media-upload-btn').addEventListener('click', () => {
+  if (!cfg.token) return msg('请先连接仓库', 'error');
+  $('#media-upload-input').click();
+});
+
+$('#media-upload-input').addEventListener('change', async (e) => {
+  const files = Array.from(e.target.files);
+  e.target.value = '';
+  if (!files.length) return;
+  msg('正在上传图片…');
+  let ok = 0;
+  let fail = 0;
+  for (const file of files) {
+    try {
+      const compressed = await compressImage(file);
+      await uploadImage(compressed, 'source/images/posts');
+      ok++;
+    } catch (err) {
+      fail++;
+      console.error('[上传图片]', file.name, err);
+    }
+  }
+  mediaBust = Date.now();
+  msg(`已上传 ${ok} 张图片` + (fail ? `，${fail} 张失败` : ''), fail ? 'error' : 'ok');
+  await loadMedia();
+});
+
+$('#media-clean-btn').addEventListener('click', async () => {
+  const unused = mediaImages.filter((i) => i.refCount === 0);
+  if (!unused.length) return;
+  const names = unused.map((i) => '· ' + i.rel).join('\n');
+  if (!confirm(`从仓库删除以下 ${unused.length} 张未被任何文章引用的图片？\n\n${names}\n\nGitHub 提交历史里仍可找回。`)) return;
+  let ok = 0;
+  let fail = 0;
+  msg('正在清理未引用图片…');
+  for (const img of unused) {
+    try {
+      await deleteMediaFile(img);
+      ok++;
+    } catch (err) {
+      fail++;
+      console.error('[清理未引用图片]', img.rel, err);
+    }
+  }
+  mediaBust = Date.now();
+  msg(`已清理 ${ok} 张未引用图片` + (fail ? `，${fail} 张失败` : ''), fail ? 'error' : 'ok');
+  await loadMedia();
+});
+
+$('#im-rotate-left').addEventListener('click', () => {
+  if (!editBase) return;
+  editState.rotation = (editState.rotation + 270) % 360;
+  refreshEditPreview();
+});
+
+$('#im-rotate-right').addEventListener('click', () => {
+  if (!editBase) return;
+  editState.rotation = (editState.rotation + 90) % 360;
+  refreshEditPreview();
+});
+
+$('#im-flip-h').addEventListener('click', () => {
+  if (!editBase) return;
+  editState.flipH = !editState.flipH;
+  refreshEditPreview();
+});
+
+$('#im-flip-v').addEventListener('click', () => {
+  if (!editBase) return;
+  editState.flipV = !editState.flipV;
+  refreshEditPreview();
+});
+
+$('#im-resize').addEventListener('change', () => {
+  if (!editBase) return;
+  const val = Math.round(Number($('#im-resize').value));
+  const rotated = editState.rotation % 180 !== 0;
+  const baseW = rotated ? editBase.naturalHeight : editBase.naturalWidth;
+  if (!Number.isFinite(val) || val < 1) {
+    $('#im-resize').value = Math.max(1, Math.round(baseW * editState.scale));
+    return;
+  }
+  editState.scale = val / baseW;
+  refreshEditPreview();
+});
+
+$('#im-reset-btn').addEventListener('click', () => {
+  if (!editBase) return;
+  resetEditState();
+  refreshEditPreview();
+});
+
+$('#im-apply-btn').addEventListener('click', async () => {
+  if (!activeImage || !editBase || editSaving) return;
+  const img = activeImage;
+  const data = $('#im-canvas').toDataURL(mimeForImage(img.rel), 0.92);
+  editSaving = true;
+  updateOnlineEditButtons();
+  msg('正在保存图片修改…');
+  try {
+    await putImageContent(img, data, '编辑图片：' + img.path);
+    editSaving = false;
+    msg('图片修改已提交，Actions 会自动构建', 'ok');
+    await afterImageWrite(img.path);
+  } catch (e) {
+    editSaving = false;
+    msg('保存失败：' + e.message, 'error');
+    updateOnlineEditButtons();
+  }
+});
+
+$('#im-replace-btn').addEventListener('click', () => {
+  if (activeImage) $('#media-replace-input').click();
+});
+
+$('#media-replace-input').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file || !activeImage) return;
+  const img = activeImage;
+  msg('正在替换图片…');
+  try {
+    let data;
+    if (isMediaEditable(img)) {
+      const fileUrl = URL.createObjectURL(file);
+      try {
+        const source = await loadOnlineImage(fileUrl);
+        const canvas = document.createElement('canvas');
+        canvas.width = source.naturalWidth;
+        canvas.height = source.naturalHeight;
+        canvas.getContext('2d').drawImage(source, 0, 0);
+        data = canvas.toDataURL(mimeForImage(img.rel), 0.92);
+      } finally {
+        URL.revokeObjectURL(fileUrl);
+      }
+    } else {
+      data = await readAsDataUrl(file);
+    }
+    if (!confirm(`用所选图片覆盖 ${img.rel}？`)) return;
+    await putImageContent(img, data, '替换图片：' + img.path);
+    msg('图片已替换，Actions 会自动构建', 'ok');
+    await afterImageWrite(img.path);
+  } catch (err) {
+    msg('替换失败：' + err.message || err, 'error');
+  }
+});
+
+$('#im-rename-btn').addEventListener('click', async () => {
+  if (!activeImage || editSaving) return;
+  const img = activeImage;
+  const newName = $('#im-rename').value.trim();
+  if (!newName || newName === img.name) return;
+  if (/[\\/:*?"<>|]/.test(newName) || newName.startsWith('.') || !MEDIA_EXT_RE.test(newName)) {
+    return msg('文件名不合法，且必须是图片格式', 'error');
+  }
+  const dir = img.path.includes('/') ? img.path.slice(0, img.path.lastIndexOf('/')) : 'source/images';
+  const newPath = dir + '/' + newName;
+  const newRel = img.rel.includes('/') ? img.rel.slice(0, img.rel.lastIndexOf('/')) + '/' + newName : newName;
+  if (mediaImages.some((i) => i.path === newPath)) return msg('同名图片已存在', 'error');
+  if (img.refCount) {
+    const names = img.refs.map((r) => r.title).join('、');
+    if (!confirm(`此图片被 ${img.refCount} 个文档引用（${names}），重命名会同步更新这些引用，继续？`)) return;
+  }
+  editSaving = true;
+  updateOnlineEditButtons();
+  msg('正在重命名并更新引用…');
+  try {
+    const { blob, sha } = await fetchImageForEdit(img);
+    const content = String(await readAsDataUrl(blob)).split(',')[1];
+    await gh(contentsPath(newPath), {
+      method: 'PUT',
+      body: JSON.stringify({
+        message: '重命名图片：' + img.name + ' → ' + newName,
+        content,
+        branch: cfg.branch
+      })
+    });
+    await gh(contentsPath(img.path), {
+      method: 'DELETE',
+      body: JSON.stringify({ message: '删除旧图片：' + img.path, sha, branch: cfg.branch })
+    });
+
+    const oldRel = img.rel;
+    let updated = 0;
+    for (const ref of img.refs) {
+      const doc = mediaDocs.find((d) => d.file === ref.file);
+      if (!doc) continue;
+      const res = replaceImageRefsInText(doc.content, oldRel, newRel);
+      if (!res.touched) continue;
+      const cleanBody = res.text.replace(/^\n+/, '');
+      let bodyForSave = cleanBody;
+      if (doc.encrypted) {
+        bodyForSave = await encryptArticleBody(cleanBody);
+      }
+      const nextRaw = doc.fm ? '---\n' + doc.fm + '\n---\n\n' + bodyForSave : bodyForSave;
+      const put = await gh(contentsPath(doc.file), {
+        method: 'PUT',
+        body: JSON.stringify({
+          message: '更新图片引用：' + oldRel + ' → ' + newRel,
+          content: b64encode(nextRaw),
+          sha: doc.sha,
+          branch: cfg.branch
+        })
+      });
+      doc.content = res.text;
+      if (put && put.content) doc.sha = put.content.sha;
+      updated++;
+    }
+    editSaving = false;
+    mediaBust = Date.now();
+    msg('已重命名' + (updated ? `，并更新 ${updated} 个文档引用` : ''), 'ok');
+    await afterImageWrite(newPath);
+  } catch (e) {
+    editSaving = false;
+    msg('重命名失败：' + e.message, 'error');
+    updateOnlineEditButtons();
+    mediaBust = Date.now();
+    await loadMedia();
+  }
+});
+
+$('#im-delete-btn').addEventListener('click', async () => {
+  if (!activeImage) return;
+  const ok = await deleteMediaImage(activeImage);
+  if (ok) {
+    closeImageModal();
+    await loadMedia();
+  }
+});
+
+$('#im-copy-md').addEventListener('click', () => {
+  if (!activeImage) return;
+  const text = markdownOfImage(activeImage);
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => msg('已复制 Markdown：' + text, 'ok')).catch(() => prompt('复制下面的 Markdown：', text));
+  } else {
+    prompt('复制下面的 Markdown：', text);
+  }
+});
+
+$('#im-copy-url').addEventListener('click', () => {
+  if (!activeImage) return;
+  const text = mediaUrlOf(activeImage.rel);
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => msg('已复制路径：' + text, 'ok')).catch(() => prompt('复制下面的路径：', text));
+  } else {
+    prompt('复制下面的路径：', text);
+  }
+});
+
+/* ---------------- 明暗主题 ---------------- */
+function syncThemeButton() {
+  const dark = document.documentElement.classList.contains('dark');
+  const btn = $('#theme-toggle');
+  btn.textContent = dark ? '☀' : '☾';
+  btn.title = dark ? '切换到亮色' : '切换到暗色';
+}
+
+$('#theme-toggle').addEventListener('click', () => {
+  document.documentElement.classList.toggle('dark');
+  const dark = document.documentElement.classList.contains('dark');
+  try { localStorage.setItem('admin-theme', dark ? 'dark' : 'light'); } catch (e) {}
+  syncThemeButton();
+});
+syncThemeButton();
+
+/* ---------------- 事件 ---------------- */
+$('#connect').addEventListener('click', connect);
+$('#disconnect').addEventListener('click', () => {
+  localStorage.removeItem('chic-admin');
+  $('#token').value = '';
+  cfg = { owner: '', repo: '', branch: 'main', token: '', key: '' };
+  articleKeyCache = { raw: '', key: null };
+  if ($('#key')) $('#key').value = '';
+  items = []; pages = []; current = null;
+  mediaImages = []; mediaDocs = [];
+  closeImageModal();
+  renderList();
+  if (mode === 'media') renderMedia();
+  else {
+    $('#editor').style.display = 'none';
+    $('#empty').style.display = 'block';
+  }
+  $('#note').classList.remove('show');
+  msg('已清除本地保存的凭据');
+});
+$('#new').addEventListener('click', newItem);
+$('#search').addEventListener('input', () => {
+  if (mode === 'media') { renderMedia(); return; }
+  renderList();
+});
+$('#btn-save').addEventListener('click', saveFile);
+$('#btn-delete').addEventListener('click', deleteItem);
+$('#btn-publish').addEventListener('click', publishDraft);
+$('#btn-upload').addEventListener('click', () => {
+  if (!current || current.mode === 'page') return msg('先选择一篇文章', 'error');
+  $('#file-input').click();
+});
+
+document.querySelectorAll('#mode button').forEach((btn) => {
+  btn.addEventListener('click', () => switchMode(btn.dataset.mode));
+});
+
+$('#f-date').addEventListener('change', updateSchedule);
+$('#f-date').addEventListener('input', updateSchedule);
+
+$('#file-input').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  msg('上传中…');
+  try {
+    const compressed = await compressImage(file);
+    const res = await uploadImage(compressed, 'source/images/posts');
+    const alt = escapeHtml(file.name);
+    editor.insertImage(
+      `<img src="${res.url}" alt="${alt}">`,
+      `![${file.name}](${res.url})`
+    );
+    msg('图片已上传并插入', 'ok');
+  } catch (err) {
+    msg('上传失败：' + err.message, 'error');
+  }
+});
+
+['#f-title', '#f-date', '#f-categories', '#f-tags'].forEach((sel) => {
+  $(sel).addEventListener('input', () => { dirty = true; });
+});
+$('#f-mathjax').addEventListener('change', () => { dirty = true; });
+
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+    e.preventDefault();
+    if (current) saveFile();
+  }
+});
+
+window.addEventListener('beforeunload', (e) => {
+  if (dirty) { e.preventDefault(); e.returnValue = ''; }
+});
+
+/* ---------------- 启动 ---------------- */
+loadConfig();
+updateSiteLink();
+syncModeUI();
+renderList();
+if (cfg.owner && cfg.token) connect();
+</script>
+</body>
+</html>

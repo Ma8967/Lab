@@ -1,0 +1,51 @@
+# GitHub Actions 自动构建并部署 GitHub Pages
+# 推送到 main、每 30 分钟定时任务或手动触发时执行
+# 使用前在仓库 Settings → Secrets and variables → Actions 配置 Secret：BLOG_KEY（文章正文加密密钥）
+# 并在 Settings → Pages → Source 选择 "GitHub Actions"
+
+name: Deploy Hexo
+
+on:
+  push:
+    branches: [main]
+  # 每 30 分钟重建一次，让「定时上传」的文章到点自动上线
+  # GitHub 的定时任务可能有几分钟到半小时的延迟，且仓库 60 天无提交会暂停
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx hexo generate
+        env:
+          BLOG_KEY: ${{ secrets.BLOG_KEY }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

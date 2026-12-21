@@ -1,0 +1,12 @@
+# 只忽略根目录的构建产物和依赖，避免误伤 admin/public
+/node_modules/
+/public/
+/.deploy_git/
+/.trash/
+/db.json
+*.log
+.DS_Store
+
+# 文章加密密钥（本地，绝不提交）
+/.blog-key
+/.blog-key.*

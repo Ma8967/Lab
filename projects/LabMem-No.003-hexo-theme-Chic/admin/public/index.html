@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>博客后台</title>
+  <script>
+    // 在样式生效前决定明暗，避免闪白
+    try {
+      var saved = localStorage.getItem('admin-theme')
+      var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches
+      if (dark) document.documentElement.classList.add('dark')
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Chic<span>后台</span></div>
+    <nav class="tabs">
+      <button class="tab active" data-tab="posts">文章</button>
+      <button class="tab" data-tab="pages">页面</button>
+      <button class="tab" data-tab="media">图片</button>
+      <button class="tab" data-tab="settings">设置</button>
+      <button class="tab" data-tab="build">构建</button>
+    </nav>
+    <div class="top-actions">
+      <a class="site-link" href="http://localhost:4000" target="_blank" rel="noreferrer">预览站点 ↗</a>
+      <span id="status" class="status">连接中…</span>
+      <button id="theme-toggle" class="icon-toggle" title="切换明暗主题" aria-label="切换明暗主题">☾</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="tab-posts" class="tab-panel active">
+      <aside class="list-pane">
+        <div class="pane-head column">
+          <div class="seg">
+            <button id="kind-post" class="seg-btn active">文章</button>
+            <button id="kind-draft" class="seg-btn">草稿</button>
+          </div>
+          <div class="pane-row">
+            <input id="search" class="search" placeholder="搜索标题…">
+            <button id="btn-import" class="btn" title="导入本地 .md 文件">导入</button>
+            <button id="btn-new" class="btn primary">新建</button>
+          </div>
+        </div>
+        <ul id="post-list" class="post-list"></ul>
+      </aside>
+
+      <section class="editor-pane">
+        <div id="editor-empty" class="empty">从左侧选择一篇文章，或点击「新建」开始写作</div>
+
+        <div id="editor" class="editor hidden">
+          <div class="meta-grid">
+            <label>标题<input id="f-title" placeholder="文章标题"></label>
+            <label>日期<input id="f-date" type="datetime-local"></label>
+            <label>分类<input id="f-categories" placeholder="多个用逗号分隔"></label>
+            <label>标签<input id="f-tags" placeholder="多个用逗号分隔"></label>
+          </div>
+
+          <div class="editor-toolbar">
+            <span id="current-file" class="filename"></span>
+            <label class="check"><input type="checkbox" id="f-mathjax"> MathJax</label>
+            <span id="schedule-hint" class="badge schedule hidden">定时发布</span>
+            <span class="spacer"></span>
+            <button id="btn-publish" class="btn accent hidden">发布为文章</button>
+            <button id="btn-upload" class="btn">插入图片</button>
+            <button id="btn-delete" class="btn danger">删除</button>
+            <button id="btn-save" class="btn primary">保存</button>
+          </div>
+
+          <div class="schedule-note">
+            日期填未来时间即为「定时上传」：到点后每 30 分钟一次的自动构建会把文章发上线。
+          </div>
+
+          <div class="editor-body" id="editor-body-post"></div>
+        </div>
+      </section>
+    </section>
+
+    <section id="tab-pages" class="tab-panel">
+      <aside class="list-pane">
+        <div class="pane-head">
+          <h3 class="pane-title">独立页面</h3>
+        </div>
+        <ul id="page-list" class="post-list"></ul>
+      </aside>
+      <section class="editor-pane">
+        <div id="page-empty" class="empty">选择左侧页面进行编辑，例如 About</div>
+        <div id="page-editor" class="editor hidden">
+          <div class="meta-grid page-meta">
+            <label>标题<input id="pg-title" placeholder="页面标题"></label>
+            <label>目录<input id="pg-name" disabled></label>
+          </div>
+          <div class="editor-toolbar">
+            <span id="pg-file" class="filename"></span>
+            <span class="hint">富文本保存时自动转成 Markdown</span>
+            <span class="spacer"></span>
+            <button id="btn-page-save" class="btn primary">保存页面</button>
+          </div>
+          <div class="editor-body" id="editor-body-page"></div>
+        </div>
+      </section>
+    </section>
+
+    <section id="tab-media" class="tab-panel">
+      <div class="pane-head wide media-head">
+        <h2>图片素材</h2>
+        <div class="seg media-filter">
+          <button class="seg-btn active" data-media-filter="all">全部 <b id="media-count-all">0</b></button>
+          <button class="seg-btn" data-media-filter="used">已引用 <b id="media-count-used">0</b></button>
+          <button class="seg-btn" data-media-filter="unused">未引用 <b id="media-count-unused">0</b></button>
+        </div>
+        <input id="media-search" class="search media-search" placeholder="搜索文件名 / 路径…">
+        <span class="spacer"></span>
+        <button id="btn-clean-unused" class="btn danger hidden">清理未引用</button>
+        <button id="btn-upload-media" class="btn primary">上传图片</button>
+      </div>
+      <div id="media-summary" class="media-summary"></div>
+      <div id="image-grid" class="image-grid"></div>
+    </section>
+
+    <section id="tab-settings" class="tab-panel">
+      <div class="pane-head wide">
+        <select id="settings-target" class="select">
+          <option value="site">站点配置 _config.yml</option>
+          <option value="theme">主题配置 themes/Chic/_config.yml</option>
+        </select>
+        <span class="hint">直接编辑 YAML，保存前会校验语法</span>
+        <span class="spacer"></span>
+        <button id="btn-save-settings" class="btn primary">保存配置</button>
+      </div>
+      <textarea id="settings-text" class="settings-input" spellcheck="false"></textarea>
+    </section>
+
+    <section id="tab-build" class="tab-panel">
+      <div class="pane-head wide">
+        <h2>生成静态页面</h2>
+        <span class="hint">输出到 public/，本地预览用；线上由 GitHub Actions 自动构建</span>
+        <span class="spacer"></span>
+        <button id="btn-build" class="btn primary">开始生成</button>
+      </div>
+      <pre id="build-log" class="build-log">尚未执行构建。</pre>
+    </section>
+  </main>
+
+  <input type="file" id="file-input" accept="image/*" hidden>
+  <input type="file" id="file-input-media" accept="image/*" multiple hidden>
+  <input type="file" id="md-input" accept=".md,.markdown,text/markdown" hidden>
+  <input type="file" id="im-replace-input" accept="image/*" hidden>
+
+  <div id="image-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="im-name">
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title">
+          <strong id="im-name"></strong>
+          <span id="im-badge" class="badge"></span>
+        </div>
+        <button class="icon-toggle" type="button" data-close-modal aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="im-preview">
+          <canvas id="im-canvas"></canvas>
+          <div id="im-loading" class="im-loading">加载中…</div>
+        </div>
+        <div class="im-side">
+          <div class="im-info" id="im-info"></div>
+
+          <div class="im-section">
+            <div class="im-label">被引用</div>
+            <ul id="im-refs" class="im-refs"></ul>
+          </div>
+
+          <div class="im-section">
+            <div class="im-label">重命名</div>
+            <div class="im-row">
+              <input id="im-rename" class="search" placeholder="新文件名">
+              <button id="im-rename-btn" class="btn" type="button">重命名</button>
+            </div>
+            <div class="hint small">重命名会同步更新文章、草稿和页面里的引用路径</div>
+          </div>
+
+          <div class="im-section">
+            <div class="im-label">编辑图片</div>
+            <div class="im-actions">
+              <button id="im-rotate-left" class="btn" type="button">⟲ 左转 90°</button>
+              <button id="im-rotate-right" class="btn" type="button">⟳ 右转 90°</button>
+              <button id="im-flip-h" class="btn" type="button">⇋ 水平翻转</button>
+              <button id="im-flip-v" class="btn" type="button">⇅ 垂直翻转</button>
+            </div>
+            <div class="im-row">
+              <label class="im-inline-label" for="im-resize">输出宽度</label>
+              <input id="im-resize" class="search im-resize" type="number" min="1" step="1">
+              <span class="hint small">px（等比缩放）</span>
+            </div>
+            <div class="im-row">
+              <button id="im-apply-btn" class="btn primary" type="button" disabled>应用修改</button>
+              <button id="im-reset-btn" class="btn" type="button" disabled>还原</button>
+              <button id="im-replace-btn" class="btn" type="button">替换为新图片…</button>
+            </div>
+            <div class="hint small" id="im-edit-hint"></div>
+          </div>
+
+          <div class="im-section">
+            <div class="im-label">引用与操作</div>
+            <div class="im-row wrap">
+              <button id="im-copy-md" class="btn" type="button">复制 Markdown</button>
+              <button id="im-copy-url" class="btn" type="button">复制路径</button>
+              <button id="im-delete-btn" class="btn danger" type="button">删除图片</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

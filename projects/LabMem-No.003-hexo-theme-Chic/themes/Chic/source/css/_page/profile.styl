@@ -1,0 +1,62 @@
+/** Profile **/
+.profile-container
+  justify-content center
+  align-items center
+.intro
+  text-align center
+  .avatar
+    padding 10px
+    img
+      width 128px
+      height auto
+      display inline-block
+      -webkit-border-radius 100%
+      border-radius 100%
+      -webkit-box-shadow 0 0 0 0.3618em rgba(0, 0, 0, 0.05)
+      box-shadow 0 0 0 0.3618em rgba(0, 0, 0, 0.05)
+      margin 0 auto
+      -webkit-transition all ease 0.4s
+      -moz-transition all ease 0.4s
+      -o-transition all ease 0.4s
+      transition all ease 0.4s
+      cursor pointer
+      &:hover
+        position relative
+        -webkit-transform translateY(-0.75em)
+        -moz-transform translateY(-0.75em)
+        -ms-transform translateY(-0.75em)
+        -o-transform translateY(-0.75em)
+        transform translateY(-0.75em)
+        cursor pointer
+
+.nickname
+  font-size 2em
+  font-weight normal
+
+.links
+  display flex
+  flex-wrap wrap
+  justify-content center
+  align-items center
+  gap 0.4em
+  margin-top 1.7em
+  a
+    display inline-flex
+    align-items center
+    justify-content center
+    padding: 0 4px
+    line-height 1
+    &:hover
+      background-color: transparent
+  .iconfont
+    font-size: 2em
+  // 图标库里没有 Bilibili，用内联 SVG 绘制，颜色跟随链接
+  .icon-bilibili
+    display inline-block
+    width 2rem
+    height 2rem
+    font-size 0
+    .bili-svg
+      display block
+      width 2rem
+      height 2rem
